@@ -26,7 +26,13 @@ body.at-article #back-to-cockpit{display:inline-flex;width:44px;height:44px;padd
  z-index:60;width:44px;height:44px;padding:0;place-items:center;border:1px solid #e8c79966;border-radius:24px;
  background:#081320d9;color:#fff0dc;cursor:pointer;
 }
-body.in-flight:not(.at-article) #quickstart-flight-skip{display:grid}
+body.in-flight:not(.at-article) #quickstart-flight-skip{display:grid;transition:opacity 240ms ease}
+body.quickstart-clouds-arriving #quickstart-flight-skip{opacity:0;pointer-events:none}
+@media(max-width:600px),(max-width:1100px) and (max-height:500px){
+ #quickstart-flight-skip{width:38px;height:38px}
+ #quickstart-flight-skip svg{width:21px;height:21px}
+ #quickstart-flight-skip::after{content:"";position:absolute;inset:-3px}
+}
 #quickstart-flight-skip:hover,#quickstart-flight-skip:focus-visible{background:#172331;border-color:#ffcf85;outline:2px solid #ffcf85;outline-offset:3px}
 #back-to-cockpit:hover{background:#27313a;border-color:#ffad43}
 #back-to-cockpit:focus-visible{outline:2px solid #ffad43;outline-offset:3px}
@@ -328,7 +334,7 @@ body.site-refresh:has(#scene-viewport) #cutscenes-toggle{
  --cockpit-safe-bottom:env(safe-area-inset-bottom,0px);
 }
 @media(max-width:600px) and (orientation:portrait){
- html:has(#scene-viewport),body:has(#scene-viewport),#scene-viewport{background-color:#17120f}
+ html:has(#scene-viewport),body:has(#scene-viewport),#scene-viewport{background-color:#100e0c}
 }
 .phone-cockpit #scene-viewport{bottom:auto;height:100dvh}
 /* The canvas carries the measured trim profile into the safe area. */

@@ -22,7 +22,7 @@ body.launch-in-progress #site-header{opacity:0}
 .cockpit-preloader.is-presented{pointer-events:auto}
 @media(max-width:600px) and (orientation:portrait){
  html:has(.cockpit-preloader.is-presented),
- body.site-refresh:has(.cockpit-preloader.is-presented){background-color:#17120f}
+ body.site-refresh:has(.cockpit-preloader.is-presented){background-color:#100e0c}
 }
 @media(max-aspect-ratio:6/5){
  .launch-transition video{object-position:var(--launch-focus-x,68.4%) bottom;transition:none}
