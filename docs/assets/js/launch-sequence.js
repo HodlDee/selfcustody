@@ -181,7 +181,7 @@
   document.getElementById('launchpad').inert=true;
   document.getElementById('site-header').inert=true;
   document.body.classList.add('launch-in-progress');
-  layer.hidden=false;skip.focus({preventScroll:true});
+  layer.hidden=false;if(event.detail===0)skip.focus({preventScroll:true});
   layer.classList.remove('is-playing');
   // A stalled download must not turn a short launch into a waiting screen.
   deadline=setTimeout(()=>enter(false),9000);

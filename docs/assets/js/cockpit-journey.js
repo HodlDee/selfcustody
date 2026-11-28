@@ -490,20 +490,19 @@
   video.style.opacity='0';
  }
  function renderArrivalFraming(t){
-  if(t<4.85){if(arrivalCanvas)arrivalCanvas.style.display='none';return}
+  if(t<4.85||scene.clientWidth<1200){if(arrivalCanvas)arrivalCanvas.style.display='none';return}
   if(!arrivalCanvas){
    arrivalCanvas=document.createElement('canvas');arrivalCanvas.setAttribute('aria-hidden','true');
    arrivalCanvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:31;pointer-events:none;display:none';
    document.getElementById('main-content').append(arrivalCanvas);arrivalContext=arrivalCanvas.getContext('2d',{alpha:false});
   }
   const sceneBox=scene.getBoundingClientRect();
-  const w=innerWidth,h=scene.clientHeight,top=sceneBox.top,dpr=Math.min(devicePixelRatio,2),compact=w<=900;
+  const w=innerWidth,h=scene.clientHeight,top=sceneBox.top,dpr=Math.min(devicePixelRatio,2);
   if(arrivalCanvas.width!==Math.round(w*dpr)||arrivalCanvas.height!==Math.round(innerHeight*dpr)){arrivalCanvas.width=Math.round(w*dpr);arrivalCanvas.height=Math.round(innerHeight*dpr)}
-  const from=compact?Math.min(w/1920,h/1080):Math.max(w/1920,h/1080);
+  const from=Math.max(w/1920,h/1080);
   // The cloud hero uses viewport-width artwork; match that before dissolving.
   const p=smooth((t-4.85)/.70),scale=from+(w/1920-from)*p;
-  const y=(compact?(h-1080*from)/2:0)*(1-p);
-  const frame=w<1200?window.quickstartResponsiveFrame(t,w,h):{x:(w-1920*scale)/2,y,scale};
+  const frame={x:(w-1920*scale)/2,y:0,scale};
   arrivalContext.setTransform(dpr,0,0,dpr,0,0);arrivalContext.fillStyle='#080a0d';arrivalContext.fillRect(0,0,w,innerHeight);
   arrivalContext.translate(0,top);
   arrivalContext.drawImage(video,frame.x,frame.y,1920*frame.scale,1080*frame.scale);
@@ -566,6 +565,8 @@
  }
  function renderVideo(){time=videoOffset+video.currentTime;scrub.value=time;
   if(firstPerson)renderDeparture(video.currentTime);
+  // Compact layouts already frame the native video on the guide crop.
+  // Keep it underneath the dissolve instead of copying late frames to a canvas.
   if(galaxyArrival)renderArrivalFraming(video.currentTime);
   // Blend the settled cloud ending into the matching guide hero. Legacy clips fade through black.
   const fadeEnd=duration()-.05;
