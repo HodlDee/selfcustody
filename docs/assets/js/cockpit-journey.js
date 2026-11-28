@@ -303,7 +303,7 @@
   if(!existing){
    const l=d.createElement('link');l.rel='stylesheet';l.href='../assets/css/'+wanted;
    await new Promise(r=>{l.onload=r;l.onerror=r;d.head.append(l)});
-  }await d.fonts.ready;if(galaxyArrival){d.documentElement.classList.add('quickstart-arrival-layer');prepareArrivalBackground(d);article.style.background='transparent';article.style.zIndex='32';d.documentElement.style.setProperty('--arrival-background',state==='article'?'1':'0')}d.documentElement.style.setProperty('--arrival-content',state==='article'?'1':'0');articleReady=true}catch{}});
+  }await d.fonts.ready;if(galaxyArrival){d.documentElement.classList.add('quickstart-arrival-layer');prepareArrivalBackground(d);article.style.background='var(--quickstart-frame-background, transparent)';article.style.zIndex='32';d.documentElement.style.setProperty('--arrival-background',state==='article'?'1':'0')}d.documentElement.style.setProperty('--arrival-content',state==='article'?'1':'0');articleReady=true}catch{}});
  // Loading a local blob makes replay and frame seeking reliable on the simple preview server.
  const standardSource=video.dataset.source||'assets/video/quickstart-runway-moon-v14.mp4';
  const connection=navigator.connection,constrained=connection?.saveData||/^(slow-2g|2g|3g)$/.test(connection?.effectiveType||'');
@@ -536,6 +536,11 @@
  function cancel(){runId++;seekId++;cancelAnimationFrame(raf);raf=0;video.pause();menuOrbit?.reset();arrivalAnimations.forEach(a=>a.cancel());arrivalAnimations=[];if(arrivalShade)arrivalShade.style.opacity='0'}
  function resetAll(){cancel();openingTiming();resetDeparture();restingPose?.clear();restingPose=null;state='idle';time=0;play.textContent='Play sequence';video.classList.remove('active');video.style.opacity=0;article.classList.remove('active');article.inert=true;article.setAttribute('aria-hidden','true');scene.inert=false;document.body.classList.remove('in-flight','at-article','quickstart-clouds-arriving');flightSkip.inert=false;if(videoReady)video.currentTime=0;if(sceneReady){exterior(0);scene.contentWindow.flightMockup.seek(0);if(openingLead)restingPose=window.createQuickstartRestingPose(scene,openingLead);idleRings(true);}if(articleReady){article.contentDocument.documentElement.style.setProperty('--arrival-background','0');article.contentDocument.documentElement.style.setProperty('--arrival-title','0');article.contentDocument.documentElement.style.setProperty('--arrival-content','0');article.contentWindow.scrollTo(0,0)}scrub.value=0;ready()}
  function showArticle(progress,contentProgress,titleProgress){
+  // Blend the guide as one opaque surface on compact screens. It avoids
+  // compositing translucent iframe content over a separately painted video.
+  const compactGalaxy=galaxyArrival&&scene.clientWidth<1200;
+  article.classList.toggle('quickstart-opaque-arrival',compactGalaxy);
+  article.style.opacity=compactGalaxy?String(articleReady?smooth(progress):0):'';
   article.classList.add('active');article.inert=progress<1;article.setAttribute('aria-hidden',String(progress<1));
   const cloudsArriving=galaxyArrival&&articleReady&&progress>0;
   document.body.classList.toggle('quickstart-clouds-arriving',cloudsArriving);
@@ -545,7 +550,7 @@
    const content=contentProgress===undefined?smooth((progress-.12)/.88):contentProgress;
    root.style.setProperty('--arrival-content',content);
    root.style.setProperty('--arrival-title',titleProgress===undefined?content:titleProgress);
-   if(galaxyArrival)root.style.setProperty('--arrival-background',smooth(progress));
+   if(galaxyArrival)root.style.setProperty('--arrival-background',compactGalaxy?1:smooth(progress));
   }
   const framed=arrivalCanvas?.style.display==='block',alpha=galaxyArrival?1:1-smooth(progress);
   video.style.opacity=framed?'0':String(alpha);if(arrivalCanvas)arrivalCanvas.style.opacity=String(alpha);
