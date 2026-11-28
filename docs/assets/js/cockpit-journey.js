@@ -18,6 +18,7 @@
  let openingFrame=null,openingNativeFrame=null,cameraLayers=[],registrationCanvas=null,registrationContext=null,registeredFrame=-1,registeredGate=null;
  let rocketPose=null,menuOrbit=null;
  const arrivalShade=document.getElementById('cockpit-arrival-shade');
+ const flightSkip=document.getElementById('quickstart-flight-skip');
  let fromLaunch=false,hostedLaunch=false;
  if(window.self===window.top){try{const stamp=Number(sessionStorage.getItem('sc-launch-arrival'));fromLaunch=stamp>0&&Date.now()-stamp<15000;sessionStorage.removeItem('sc-launch-arrival')}catch{}}
  // Only the visible portrait cockpit opts the outer browser window into its safe areas.
@@ -36,7 +37,7 @@
   usingPhoneViewport=active;
   if(active){
    if(!originalViewport.includes('viewport-fit=cover'))viewportMeta.content=originalViewport+', viewport-fit=cover';
-   if(launchHost&&theme)theme.content='#17120f';
+   if(launchHost&&theme)theme.content='#100e0c';
    // The hosted cockpit needs the outer window's insets. Frames can report zero.
    if(launchHost){
     insetProbe=viewportOwner.document.createElement('div');
@@ -66,7 +67,8 @@
  const clamp=v=>Math.max(0,Math.min(1,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v)};
  const duration=()=>Number.isFinite(video.duration)?video.duration:6.041667;
  const ending=()=>videoOffset+duration();
- const cockpitReady=()=>sceneReady&&(!firstPerson||!!openingFrame||failed||!travelAllowed());/* openingFrame is traced from the video's first frame so the departure registers against it. With travel switched off there is no departure to register, and waiting for a frame from a video that is deliberately never fetched would leave the cockpit permanently mid-arrival. */
+ // The optional Quickstart video and article can finish loading after the cockpit is usable.
+ const cockpitReady=()=>sceneReady;
  function layout(){const params=new URLSearchParams(location.search),captureWidth=Number(params.get('width')),captureHeight=Number(params.get('height'));if(captureFrame&&captureWidth>=320&&captureWidth<=3840&&captureHeight>=240&&captureHeight<=2160){const scale=Math.min(innerWidth/captureWidth,innerHeight/captureHeight);scene.style.width=captureWidth+'px';scene.style.height=captureHeight+'px';scene.style.transform=`translate(${(innerWidth-captureWidth*scale)/2}px,${(innerHeight-captureHeight*scale)/2}px) scale(${scale})`;return}const responsive=scene.hasAttribute('data-viewport-layout')||innerWidth<=900,w=responsive?innerWidth:1920,h=responsive?innerHeight:1080,s=responsive?1:Math.max(innerWidth/w,innerHeight/h);scene.style.width=w+'px';scene.style.height=h+'px';scene.style.transform=`translate(${(innerWidth-w*s)/2}px,0) scale(${s})`}
  layout();addEventListener('resize',()=>{resetDeparture();restingPose?.clear();restingPose=null;layout();rocketPose=null;if(openingLead&&sceneReady&&state==='idle')restingPose=window.createQuickstartRestingPose(scene,openingLead)});
  function ready(){play.disabled=!cockpitReady();if(sceneReady)status.textContent=videoReady?'Ready — click Quickstart or Play.':failed?'Video unavailable. You can still open the article.':'Preparing the video…';scrub.max=ending();if(cockpitReady()&&!arrivalStarted){arrivalStarted=true;arriveCockpit()}}
@@ -234,26 +236,32 @@
   const sizing=new ResizeObserver(paint);
   sizing.observe(scene);sizing.observe(art);art.addEventListener('load',paint);paint();
  }
- scene.addEventListener('load',async()=>{const w=scene.contentWindow,d=scene.contentDocument;await new Promise(resolve=>{const check=()=>w.flightMockup?.articleReady?resolve():setTimeout(check,60);check()});await Promise.all([...d.images].map(i=>i.decode().catch(()=>{})));
+ scene.addEventListener('load',()=>{const w=scene.contentWindow,d=scene.contentDocument;
   const skin=d.createElement('style');skin.textContent='#header,#site-header,.flight-controls{display:none!important}html,body{overflow:hidden!important}html{scrollbar-gutter:auto!important}';skin.textContent += '.choice-quickstart .quickstart-station{mask-image:url(assets/img/space-hub/quickstart-portrait-mask.svg?v=3)!important;mask-size:100% 100%!important;mask-repeat:no-repeat!important;mask-composite:add!important}';skin.textContent += '.flight-rocket-layer{z-index:3!important}';d.head.append(skin);
   if(firstPerson)skin.textContent+='html,body,.navmock .selection-stage,.selection-stars{background-color:#080a0d!important}.flight-rocket-layer,.warp-follow-rocket{display:none!important}.cabin-mobile-art{z-index:1}.choice-quickstart .quickstart-station>img{filter:saturate(.9)}@media(min-width:901px){.selection-earth{bottom:calc(-6vw - 7svh + max(0px,55svh - 30.9375vw))}}';
   if(captureFrame)skin.textContent+='.cabin-art,.cabin-mobile-art,.selection-copy{visibility:hidden!important}.cockpit-composition{pointer-events:none!important}';
-  const hoverSkin=d.createElement('link');hoverSkin.rel='stylesheet';hoverSkin.href='assets/css/cockpit-hover.css?v=6';await new Promise(resolve=>{hoverSkin.onload=resolve;hoverSkin.onerror=resolve;d.head.append(hoverSkin)});
+  const hoverSkin=d.createElement('link');hoverSkin.rel='stylesheet';hoverSkin.href='assets/css/cockpit-hover.css?v=6';d.head.append(hoverSkin);
   const edgeSkin=d.createElement('style');edgeSkin.textContent='@media(max-width:900px),(max-width:1199px) and (max-aspect-ratio:6/5){.choice-quickstart .quickstart-station{mask-image:url(assets/img/space-hub/quickstart-portrait-rock-outline-v3.svg)!important}}';d.head.append(edgeSkin);
   // Use the artwork's existing silhouette for pointer hits, without clipping its soft edges.
-  const maskText=await fetch('assets/img/space-hub/quickstart-portrait-mask.svg?v=3').then(r=>r.text());
-  const maskDocument=new DOMParser().parseFromString(maskText,'image/svg+xml');
-  const hitArea=d.createElementNS('http://www.w3.org/2000/svg','svg');
-  hitArea.setAttribute('viewBox','0 0 1536 1024');hitArea.setAttribute('class','quickstart-hit-area');hitArea.setAttribute('aria-hidden','true');
-  const hitPath=d.createElementNS('http://www.w3.org/2000/svg','path');
-  hitPath.setAttribute('d',maskDocument.querySelector('path').getAttribute('d'));hitPath.setAttribute('fill','transparent');hitArea.append(hitPath);
-  d.querySelector('.choice-quickstart .quickstart-station').append(hitArea);
-  d.querySelector('.cockpit-composition').classList.add('gate-hit-area');
-  if(window.installCockpitMenuOrbit)menuOrbit=await window.installCockpitMenuOrbit(d,()=>state==='idle'||state==='entering',document.getElementById('navbar'),destinationForUrl);
+  async function installGateHitArea(){
+   const response=await fetch('assets/img/space-hub/quickstart-portrait-mask.svg?v=3');
+   if(!response.ok)return;
+   const maskText=await response.text();
+   const maskDocument=new DOMParser().parseFromString(maskText,'image/svg+xml');
+   const hitArea=d.createElementNS('http://www.w3.org/2000/svg','svg');
+   hitArea.setAttribute('viewBox','0 0 1536 1024');hitArea.setAttribute('class','quickstart-hit-area');hitArea.setAttribute('aria-hidden','true');
+   const hitPath=d.createElementNS('http://www.w3.org/2000/svg','path');
+   hitPath.setAttribute('d',maskDocument.querySelector('path').getAttribute('d'));hitPath.setAttribute('fill','transparent');hitArea.append(hitPath);
+   d.querySelector('.choice-quickstart .quickstart-station').append(hitArea);
+   d.querySelector('.cockpit-composition').classList.add('gate-hit-area');
+  }
+  installGateHitArea().catch(()=>{});
+  if(window.installCockpitMenuOrbit)window.installCockpitMenuOrbit(d,()=>state==='idle'||state==='entering',document.getElementById('navbar'),destinationForUrl).then(orbit=>{menuOrbit=orbit}).catch(()=>{});
   // Keep the approved study intact; the embedded copy only provides the cockpit exit.
   d.addEventListener('click',e=>{if(e.target.closest('.choice-quickstart')){e.preventDefault();e.stopImmediatePropagation();start()}else if(e.target.closest('.hub-directory a')){e.preventDefault();e.stopImmediatePropagation();const routes={help:'contact.html',entropy:'entropy.html',dashboard:'dashboard.html',compare:'devices.html',guides:'guides.html',glossary:'glossary.html',devices:'devices.html',software:'software.html',exchanges:'exchanges.html'};(hostedLaunch?window.top:window).pageTransition.navigate(e.target.closest('a').dataset.route||routes[e.target.closest('a').dataset.select]||'guides.html')}},true);
-  installPhoneRoof(d.querySelector('.cabin-mobile-upper img'));
-  w.flightMockup.seek(0);sceneReady=true;scene.classList.add('ready');ready();
+  const roofArt=d.querySelector('.cabin-mobile-upper img');
+  if(roofArt)installPhoneRoof(roofArt);
+  w.flightMockup?.seek(0);sceneReady=true;scene.classList.add('ready');ready();
  });
  // Fade the complete charcoal/cloud/star composition as one layer. Fading its
  // base and cloud alpha separately darkens the midpoint of the crossfade.
@@ -527,9 +535,12 @@
   cameraLayers=[];departureFrame=null;registeredFrame=-1;registeredGate=null;
  }
  function cancel(){runId++;seekId++;cancelAnimationFrame(raf);raf=0;video.pause();menuOrbit?.reset();arrivalAnimations.forEach(a=>a.cancel());arrivalAnimations=[];if(arrivalShade)arrivalShade.style.opacity='0'}
- function resetAll(){cancel();openingTiming();resetDeparture();restingPose?.clear();restingPose=null;state='idle';time=0;play.textContent='Play sequence';video.classList.remove('active');video.style.opacity=0;article.classList.remove('active');article.inert=true;article.setAttribute('aria-hidden','true');scene.inert=false;document.body.classList.remove('in-flight','at-article');if(videoReady)video.currentTime=0;if(sceneReady){exterior(0);scene.contentWindow.flightMockup.seek(0);if(openingLead)restingPose=window.createQuickstartRestingPose(scene,openingLead);idleRings(true);}if(articleReady){article.contentDocument.documentElement.style.setProperty('--arrival-background','0');article.contentDocument.documentElement.style.setProperty('--arrival-title','0');article.contentDocument.documentElement.style.setProperty('--arrival-content','0');article.contentWindow.scrollTo(0,0)}scrub.value=0;ready()}
+ function resetAll(){cancel();openingTiming();resetDeparture();restingPose?.clear();restingPose=null;state='idle';time=0;play.textContent='Play sequence';video.classList.remove('active');video.style.opacity=0;article.classList.remove('active');article.inert=true;article.setAttribute('aria-hidden','true');scene.inert=false;document.body.classList.remove('in-flight','at-article','quickstart-clouds-arriving');flightSkip.inert=false;if(videoReady)video.currentTime=0;if(sceneReady){exterior(0);scene.contentWindow.flightMockup.seek(0);if(openingLead)restingPose=window.createQuickstartRestingPose(scene,openingLead);idleRings(true);}if(articleReady){article.contentDocument.documentElement.style.setProperty('--arrival-background','0');article.contentDocument.documentElement.style.setProperty('--arrival-title','0');article.contentDocument.documentElement.style.setProperty('--arrival-content','0');article.contentWindow.scrollTo(0,0)}scrub.value=0;ready()}
  function showArticle(progress,contentProgress,titleProgress){
   article.classList.add('active');article.inert=progress<1;article.setAttribute('aria-hidden',String(progress<1));
+  const cloudsArriving=galaxyArrival&&articleReady&&progress>0;
+  document.body.classList.toggle('quickstart-clouds-arriving',cloudsArriving);
+  flightSkip.inert=cloudsArriving;
   if(articleReady){
    const root=article.contentDocument.documentElement;
    const content=contentProgress===undefined?smooth((progress-.12)/.88):contentProgress;
@@ -539,7 +550,7 @@
   }
   const framed=arrivalCanvas?.style.display==='block',alpha=galaxyArrival?1:1-smooth(progress);
   video.style.opacity=framed?'0':String(alpha);if(arrivalCanvas)arrivalCanvas.style.opacity=String(alpha);
-  if(progress>=1){state='article';document.body.classList.add('at-article');video.classList.remove('active');if(arrivalCanvas)arrivalCanvas.style.display='none';video.pause();status.textContent='Quickstart article';play.textContent='Replay sequence'}
+  if(progress>=1&&articleReady){state='article';document.body.classList.add('at-article');video.classList.remove('active');if(arrivalCanvas)arrivalCanvas.style.display='none';video.pause();status.textContent='Quickstart article';play.textContent='Replay sequence'}
  }
  async function revealArticle(){
   if(state==='fading'||state==='article')return;
@@ -557,7 +568,11 @@
   if(firstPerson)renderDeparture(video.currentTime);
   if(galaxyArrival)renderArrivalFraming(video.currentTime);
   // Blend the settled cloud ending into the matching guide hero. Legacy clips fade through black.
-  const fadeStart=duration()-(firstPerson?.45:.9),p=clamp((video.currentTime-fadeStart)/(firstPerson?.4:.85));
+  const fadeEnd=duration()-.05;
+  // Start the mobile dissolve as soon as the flight settles into the guide crop.
+  const compactArrival=galaxyArrival&&scene.clientWidth<1200;
+  const fadeStart=compactArrival?Math.min(4.85,fadeEnd-.4):duration()-(firstPerson?.45:.9);
+  const p=clamp((video.currentTime-fadeStart)/(fadeEnd-fadeStart));
   const titleProgress=galaxyArrival?clamp((video.currentTime-4.03)/1.15):0;
   const textProgress=galaxyArrival?smooth((video.currentTime-4.60)/1.0):0;
   if(p>0||titleProgress>0)showArticle(p,galaxyArrival?textProgress:undefined,galaxyArrival?titleProgress:undefined);else{if(!firstPerson)video.style.opacity=smooth(video.currentTime/.1);if(video.currentTime<.14)matchRocket(introDuration+Math.floor((video.currentTime+.0001)*24)/24);status.textContent=galaxyArrival?(video.currentTime<2.8?'Approaching the gate…':video.currentTime<3.5?'Through the gate, past the Moon…':video.currentTime<4.85?'Into hyperspace…':'Arriving at the guide…'):(video.currentTime<(firstPerson?3.3:2.4)?'Approaching the gate…':video.currentTime<(firstPerson?4.1:4.5)?'Through the gate, past the Moon…':'Into hyperspace…')}
@@ -579,10 +594,14 @@
   state='intro';idleRings(false);scene.inert=true;document.body.classList.add('in-flight');const begin=performance.now();status.textContent='Leaving the cockpit…';
   const tick=now=>{if(id!==runId)return;time=Math.min(introDuration,(now-begin)/1000);scrub.value=time;exterior(time);if(time<introDuration){raf=requestAnimationFrame(tick);return}state='video';video.classList.add('active');video.style.opacity=0;video.play().then(()=>{if(id!==runId){video.pause();return}const loop=()=>{if(id!==runId||state==='article')return;renderVideo();raf=requestAnimationFrame(loop)};raf=requestAnimationFrame(loop)}).catch(()=>{if(id===runId)revealArticle()})};raf=requestAnimationFrame(tick);
  }
- video.addEventListener('ended',()=>{if(state==='video'||state==='arriving')showArticle(1)});
+ video.addEventListener('ended',()=>{
+  if(state!=='video'&&state!=='arriving')return;
+  if(articleReady)showArticle(1,1,1);
+  else revealArticle();
+ });
  let seekId=0;
  async function seek(t){cancel();const id=++seekId;time=t;scrub.value=t;document.body.classList.remove('at-article');article.classList.remove('active');article.inert=true;article.setAttribute('aria-hidden','true');if(t<videoOffset){state='paused';document.body.classList.toggle('in-flight',t>0);video.classList.toggle('active',!!openingLead&&t>0);if(openingLead){prepareDeparture();idleRings(false);scene.inert=t>0;renderAlignedDeparture(0,t)}else exterior(t);return}if(!videoReady)return;state='paused';scene.inert=true;document.body.classList.toggle('in-flight',t>0);if(firstPerson){prepareDeparture();idleRings(false)}else exterior(introDuration);video.classList.add('active');const target=Math.max(0,Math.min(duration()-.001,t-videoOffset+.0001));if(Math.abs(video.currentTime-target)>.005)await new Promise(r=>{video.addEventListener('seeked',r,{once:true});video.currentTime=target});if(id!==seekId)return;renderVideo();if(t>=ending()-.06)showArticle(1)}
- play.addEventListener('click',start);reset.addEventListener('click',resetAll);skip.addEventListener('click',revealArticle);document.getElementById('quickstart-flight-skip').addEventListener('click',revealArticle);scrub.addEventListener('input',()=>seek(Number(scrub.value)));addEventListener('keydown',e=>{if(e.key==='Escape'&&state!=='idle'&&state!=='article')revealArticle()});
+ play.addEventListener('click',start);reset.addEventListener('click',resetAll);skip.addEventListener('click',revealArticle);flightSkip.addEventListener('click',revealArticle);scrub.addEventListener('input',()=>seek(Number(scrub.value)));addEventListener('keydown',e=>{if(e.key==='Escape'&&state!=='idle'&&state!=='article')revealArticle()});
  addEventListener('pagehide',()=>{cancel();if(blobUrl)URL.revokeObjectURL(blobUrl)});
  document.getElementById('back-to-cockpit')?.addEventListener('click',()=>window.pageTransition.run(()=>{resetAll();cockpitCamera('enter');scene.contentDocument.querySelector('.choice-quickstart')?.focus({preventScroll:true})}));
  window.quickstartVideo={cockpitCamera,play:start,reset:resetAll,seek,skip:revealArticle,

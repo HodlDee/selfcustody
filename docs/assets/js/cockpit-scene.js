@@ -16,7 +16,8 @@
  const underlying=[...document.body.children].filter(e=>e!==article&&e!==warp&&!e.classList.contains('flight-controls')&&e.tagName!=='SCRIPT');
  let articleReady=false,articleVisible=false;
  article.addEventListener('load',async()=>{try{const doc=article.contentDocument;const skin=doc.createElement('link');skin.rel='stylesheet';skin.href='../assets/css/quickstart-arrival.css?v=4';await new Promise(resolve=>{skin.onload=resolve;skin.onerror=resolve;doc.head.append(skin)});doc.documentElement.style.setProperty('--arrival-content','0');await Promise.race([article.contentDocument.fonts.ready,new Promise(resolve=>setTimeout(resolve,1000))]);articleReady=!!article.contentDocument.querySelector('main,h1');if(articleReady)render(new URLSearchParams(location.search).has('article-preview')?timing.end:clock)}catch{} });
- article.src='guides/quickstart.html';
+ // The live cockpit uses the outer journey's guide frame.
+ if(new URLSearchParams(location.search).get('nav')!=='1')article.src='guides/quickstart.html';
  const scrub=document.getElementById('flight-scrub'),phase=document.getElementById('flight-phase'),caption=document.getElementById('flight-caption'),play=document.getElementById('flight-play');
  let clock=0,raf=0,started=0,geometry;
  const clamp=v=>Math.max(0,Math.min(1,v)),smooth=v=>{v=clamp(v);return v*v*(3-2*v)};

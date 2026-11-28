@@ -89,8 +89,12 @@
       // The cockpit is an iframe whose artwork is prepared after DOM ready.
       const deadline = performance.now() + 8000;
       while (document.getElementById('cockpit-scene') && !window.quickstartVideo?.canReveal && performance.now() < deadline) await delay(40);
-      await new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve)));
-      if (!busy) { cockpit()?.cockpitCamera('enter'); await fade(0); arriving = false; }
+      await Promise.race([new Promise(resolve => requestAnimationFrame(() => requestAnimationFrame(resolve))), delay(250)]);
+      if (busy) return;
+      try {
+        try { cockpit()?.cockpitCamera('enter'); } catch {}
+        await fade(0);
+      } finally { clear(); }
     }, { once: true });
     addEventListener('pageshow', event => { if (event.persisted) { clear(); cockpit()?.cockpitCamera('enter'); } });
   }
