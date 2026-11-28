@@ -341,14 +341,17 @@ body.site-refresh:has(#scene-viewport) #cutscenes-toggle{
 /* The canvas carries the measured trim profile into the safe area. */
 .cockpit-roof{position:absolute;inset:0 0 auto;width:100%;z-index:1;pointer-events:none;display:none}
 .phone-cockpit .cockpit-roof{display:block}
-.phone-cockpit #cockpit-scene[data-viewport-layout],
+.phone-cockpit #cockpit-scene[data-viewport-layout]{
+ top:var(--cockpit-safe-top);
+ height:calc(100% - var(--cockpit-safe-top))!important;
+}
 .phone-cockpit #arrival-article{
  top:var(--cockpit-safe-top);
  height:calc(100% - var(--cockpit-safe-top) - var(--cockpit-safe-bottom))!important;
 }
 .phone-cockpit #jump-video{
  top:0;
- height:calc(100% - var(--cockpit-safe-top) - var(--cockpit-safe-bottom));
+ height:calc(100% - var(--cockpit-safe-top));
  translate:0 var(--cockpit-safe-top);
 }
 .phone-cockpit #header{top:var(--cockpit-safe-top)}

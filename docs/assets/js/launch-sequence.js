@@ -7,6 +7,7 @@
  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
  const portrait=matchMedia('(max-width:1199px) and (max-aspect-ratio:6/5)');
  const cockpit=links[0].getAttribute('href')||'index.html';
+ const standalone=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches;
  const launchTitle=document.title;
  const launchCopy=document.querySelector('.mobile-launch-title');
  let cockpitFrame=null,cockpitPrepared=false,cockpitVisible=false,captionLayer=null,captionWipe=null;
@@ -105,6 +106,9 @@
  function warm(){
   if(warmed)return;warmed=true;
   if(!reduced.matches){video.src=videoSource();video.preload='auto';video.load();}
+  // Installed browsers can retain the launch status-bar tint across an iframe swap.
+  // Give the cockpit its own document so the system can sample its background.
+  if(standalone)return;
   const frame=cockpitFrame=document.createElement('iframe');
   frame.className='cockpit-preloader';frame.title='';frame.tabIndex=-1;
   frame.setAttribute('aria-hidden','true');frame.inert=true;frame.src=cockpit;
