@@ -14,7 +14,6 @@
  let openingAlignment=null,restingPose=null;
  let departureRingAppearance=null,frozenGatePose=null;
  let departureCanvas=null,departureContext=null,departureFrame=null;
- let arrivalCanvas=null,arrivalContext=null;
  let openingFrame=null,openingNativeFrame=null,cameraLayers=[],registrationCanvas=null,registrationContext=null,registeredFrame=-1,registeredGate=null;
  let rocketPose=null,menuOrbit=null;
  const arrivalShade=document.getElementById('cockpit-arrival-shade');
@@ -489,27 +488,6 @@
   departureCanvas.style.maskImage=mask;departureCanvas.style.webkitMaskImage=mask;
   video.style.opacity='0';
  }
- function renderArrivalFraming(t){
-  if(t<4.85||scene.clientWidth<1200){if(arrivalCanvas)arrivalCanvas.style.display='none';return}
-  if(!arrivalCanvas){
-   arrivalCanvas=document.createElement('canvas');arrivalCanvas.setAttribute('aria-hidden','true');
-   arrivalCanvas.style.cssText='position:fixed;inset:0;width:100%;height:100%;z-index:31;pointer-events:none;display:none';
-   document.getElementById('main-content').append(arrivalCanvas);arrivalContext=arrivalCanvas.getContext('2d',{alpha:false});
-  }
-  const sceneBox=scene.getBoundingClientRect();
-  const w=innerWidth,h=scene.clientHeight,top=sceneBox.top,dpr=Math.min(devicePixelRatio,2);
-  if(arrivalCanvas.width!==Math.round(w*dpr)||arrivalCanvas.height!==Math.round(innerHeight*dpr)){arrivalCanvas.width=Math.round(w*dpr);arrivalCanvas.height=Math.round(innerHeight*dpr)}
-  const from=Math.max(w/1920,h/1080);
-  // The cloud hero uses viewport-width artwork; match that before dissolving.
-  const p=smooth((t-4.85)/.70),scale=from+(w/1920-from)*p;
-  const frame={x:(w-1920*scale)/2,y:0,scale};
-  arrivalContext.setTransform(dpr,0,0,dpr,0,0);arrivalContext.fillStyle='#080a0d';arrivalContext.fillRect(0,0,w,innerHeight);
-  arrivalContext.translate(0,top);
-  arrivalContext.drawImage(video,frame.x,frame.y,1920*frame.scale,1080*frame.scale);
-  const bottom=frame.y+1080*frame.scale;
-  if(bottom<h){const feather=80*scale,fade=arrivalContext.createLinearGradient(0,bottom-feather,0,bottom);fade.addColorStop(0,'#080a0d00');fade.addColorStop(1,'#080a0d');arrivalContext.fillStyle=fade;arrivalContext.fillRect(0,bottom-feather,w,feather+1)}
-  arrivalCanvas.style.display='block';arrivalCanvas.style.opacity='1';video.style.opacity='0';
- }
  // Sample the idle bob before resetting the flight, then keep its parent still.
  // The departure owns the station transform and measures this frozen pose.
  function captureIdleGatePose(){
@@ -528,19 +506,16 @@
   openingAlignment?.destroy();openingAlignment=null;
   if(frozenGatePose){const {world,style}=frozenGatePose;if(style===null)world.removeAttribute('style');else world.setAttribute('style',style);frozenGatePose=null}
   departureRingAppearance=null;
-  if(arrivalCanvas)arrivalCanvas.style.display='none';
   if(departureCanvas)departureCanvas.style.display='none';
   for(const {el,saved} of cameraLayers)for(const [key,value,priority] of saved){if(value)el.style.setProperty(key,value,priority);else el.style.removeProperty(key)}
   cameraLayers=[];departureFrame=null;registeredFrame=-1;registeredGate=null;
  }
  function cancel(){runId++;seekId++;cancelAnimationFrame(raf);raf=0;video.pause();menuOrbit?.reset();arrivalAnimations.forEach(a=>a.cancel());arrivalAnimations=[];if(arrivalShade)arrivalShade.style.opacity='0'}
- function resetAll(){cancel();openingTiming();resetDeparture();restingPose?.clear();restingPose=null;state='idle';time=0;play.textContent='Play sequence';video.classList.remove('active');video.style.opacity=0;article.classList.remove('active');article.inert=true;article.setAttribute('aria-hidden','true');scene.inert=false;document.body.classList.remove('in-flight','at-article','quickstart-clouds-arriving');flightSkip.inert=false;if(videoReady)video.currentTime=0;if(sceneReady){exterior(0);scene.contentWindow.flightMockup.seek(0);if(openingLead)restingPose=window.createQuickstartRestingPose(scene,openingLead);idleRings(true);}if(articleReady){article.contentDocument.documentElement.style.setProperty('--arrival-background','0');article.contentDocument.documentElement.style.setProperty('--arrival-title','0');article.contentDocument.documentElement.style.setProperty('--arrival-content','0');article.contentWindow.scrollTo(0,0)}scrub.value=0;ready()}
+ function resetAll(){cancel();openingTiming();resetDeparture();restingPose?.clear();restingPose=null;state='idle';time=0;play.textContent='Play sequence';video.classList.remove('active');video.style.opacity=0;article.classList.remove('active');article.inert=true;article.setAttribute('aria-hidden','true');scene.inert=false;document.body.classList.remove('in-flight','at-article','quickstart-clouds-arriving','quickstart-guide-handoff');flightSkip.inert=false;if(videoReady)video.currentTime=0;if(sceneReady){exterior(0);scene.contentWindow.flightMockup.seek(0);if(openingLead)restingPose=window.createQuickstartRestingPose(scene,openingLead);idleRings(true);}if(articleReady){article.contentDocument.documentElement.style.setProperty('--arrival-background','0');article.contentDocument.documentElement.style.setProperty('--arrival-title','0');article.contentDocument.documentElement.style.setProperty('--arrival-content','0');article.contentWindow.scrollTo(0,0)}scrub.value=0;ready()}
  function showArticle(progress,contentProgress,titleProgress){
-  // Blend the guide as one opaque surface on compact screens. It avoids
-  // compositing translucent iframe content over a separately painted video.
-  const compactGalaxy=galaxyArrival&&scene.clientWidth<1200;
-  article.classList.toggle('quickstart-opaque-arrival',compactGalaxy);
-  article.style.opacity=compactGalaxy?String(articleReady?smooth(progress):0):'';
+  // Blend the fully painted guide over the still-visible flight video.
+  article.classList.toggle('quickstart-opaque-arrival',galaxyArrival);
+  article.style.opacity=galaxyArrival?String(articleReady?smooth(progress):0):'';
   article.classList.add('active');article.inert=progress<1;article.setAttribute('aria-hidden',String(progress<1));
   const cloudsArriving=galaxyArrival&&articleReady&&progress>0;
   document.body.classList.toggle('quickstart-clouds-arriving',cloudsArriving);
@@ -550,11 +525,10 @@
    const content=contentProgress===undefined?smooth((progress-.12)/.88):contentProgress;
    root.style.setProperty('--arrival-content',content);
    root.style.setProperty('--arrival-title',titleProgress===undefined?content:titleProgress);
-   if(galaxyArrival)root.style.setProperty('--arrival-background',compactGalaxy?1:smooth(progress));
+   if(galaxyArrival)root.style.setProperty('--arrival-background',1);
   }
-  const framed=arrivalCanvas?.style.display==='block',alpha=galaxyArrival?1:1-smooth(progress);
-  video.style.opacity=framed?'0':String(alpha);if(arrivalCanvas)arrivalCanvas.style.opacity=String(alpha);
-  if(progress>=1&&articleReady){state='article';document.body.classList.add('at-article');video.classList.remove('active');if(arrivalCanvas)arrivalCanvas.style.display='none';video.pause();status.textContent='Quickstart article';play.textContent='Replay sequence'}
+  video.style.opacity=galaxyArrival?'1':String(1-smooth(progress));
+  if(progress>=1&&articleReady){state='article';document.body.classList.add('at-article');video.classList.remove('active');video.pause();status.textContent='Quickstart article';play.textContent='Replay sequence'}
  }
  async function revealArticle(){
   if(state==='fading'||state==='article')return;
@@ -570,14 +544,9 @@
  }
  function renderVideo(){time=videoOffset+video.currentTime;scrub.value=time;
   if(firstPerson)renderDeparture(video.currentTime);
-  // Compact layouts already frame the native video on the guide crop.
-  // Keep it underneath the dissolve instead of copying late frames to a canvas.
-  if(galaxyArrival)renderArrivalFraming(video.currentTime);
-  // Blend the settled cloud ending into the matching guide hero. Legacy clips fade through black.
+  document.body.classList.toggle('quickstart-guide-handoff',galaxyArrival&&video.currentTime>=4.2);
   const fadeEnd=duration()-.05;
-  // Start the mobile dissolve as soon as the flight settles into the guide crop.
-  const compactArrival=galaxyArrival&&scene.clientWidth<1200;
-  const fadeStart=compactArrival?Math.min(4.85,fadeEnd-.4):duration()-(firstPerson?.45:.9);
+  const fadeStart=galaxyArrival?Math.min(4.85,fadeEnd-.4):duration()-(firstPerson?.45:.9);
   const p=clamp((video.currentTime-fadeStart)/(fadeEnd-fadeStart));
   const titleProgress=galaxyArrival?clamp((video.currentTime-4.03)/1.15):0;
   const textProgress=galaxyArrival?smooth((video.currentTime-4.60)/1.0):0;
@@ -606,7 +575,7 @@
   else revealArticle();
  });
  let seekId=0;
- async function seek(t){cancel();const id=++seekId;time=t;scrub.value=t;document.body.classList.remove('at-article');article.classList.remove('active');article.inert=true;article.setAttribute('aria-hidden','true');if(t<videoOffset){state='paused';document.body.classList.toggle('in-flight',t>0);video.classList.toggle('active',!!openingLead&&t>0);if(openingLead){prepareDeparture();idleRings(false);scene.inert=t>0;renderAlignedDeparture(0,t)}else exterior(t);return}if(!videoReady)return;state='paused';scene.inert=true;document.body.classList.toggle('in-flight',t>0);if(firstPerson){prepareDeparture();idleRings(false)}else exterior(introDuration);video.classList.add('active');const target=Math.max(0,Math.min(duration()-.001,t-videoOffset+.0001));if(Math.abs(video.currentTime-target)>.005)await new Promise(r=>{video.addEventListener('seeked',r,{once:true});video.currentTime=target});if(id!==seekId)return;renderVideo();if(t>=ending()-.06)showArticle(1)}
+ async function seek(t){cancel();const id=++seekId;time=t;scrub.value=t;document.body.classList.remove('at-article','quickstart-guide-handoff');article.classList.remove('active');article.inert=true;article.setAttribute('aria-hidden','true');if(t<videoOffset){state='paused';document.body.classList.toggle('in-flight',t>0);video.classList.toggle('active',!!openingLead&&t>0);if(openingLead){prepareDeparture();idleRings(false);scene.inert=t>0;renderAlignedDeparture(0,t)}else exterior(t);return}if(!videoReady)return;state='paused';scene.inert=true;document.body.classList.toggle('in-flight',t>0);if(firstPerson){prepareDeparture();idleRings(false)}else exterior(introDuration);video.classList.add('active');const target=Math.max(0,Math.min(duration()-.001,t-videoOffset+.0001));if(Math.abs(video.currentTime-target)>.005)await new Promise(r=>{video.addEventListener('seeked',r,{once:true});video.currentTime=target});if(id!==seekId)return;renderVideo();if(t>=ending()-.06)showArticle(1)}
  play.addEventListener('click',start);reset.addEventListener('click',resetAll);skip.addEventListener('click',revealArticle);flightSkip.addEventListener('click',revealArticle);scrub.addEventListener('input',()=>seek(Number(scrub.value)));addEventListener('keydown',e=>{if(e.key==='Escape'&&state!=='idle'&&state!=='article')revealArticle()});
  addEventListener('pagehide',()=>{cancel();if(blobUrl)URL.revokeObjectURL(blobUrl)});
  document.getElementById('back-to-cockpit')?.addEventListener('click',()=>window.pageTransition.run(()=>{resetAll();cockpitCamera('enter');scene.contentDocument.querySelector('.choice-quickstart')?.focus({preventScroll:true})}));

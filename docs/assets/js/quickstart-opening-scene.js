@@ -183,8 +183,11 @@ window.createQuickstartOpeningScene=function(scene,video,lead,firstFrame,ringApp
   if(responsive){const f=window.quickstartResponsiveFrame(t,width,height);Object.assign(video.style,{width:1920*f.scale+'px',height:1080*f.scale+'px',left:f.x+'px',top:f.y+'px',right:'auto',bottom:'auto',objectFit:'fill',transform:'none'});return}
 
   // Keep the source Earth cutoff below the viewport until it has passed out of view.
-  const p=smooth((t-2.7)/.5),s=mix(scale,nativeScale,p);
-  const left=mix(x,(width-1920*nativeScale)/2,p),top=mix(y,width<=900?(height-1080*nativeScale)/2:0,p);
+  const p=smooth((t-2.7)/.5);
+  // Settle into the guide artwork's viewport-width crop before it fades in.
+  const guideScale=mix(nativeScale,width/1920,smooth((t-4.2)/.65));
+  const s=mix(scale,guideScale,p);
+  const left=mix(x,(width-1920*guideScale)/2,p),top=mix(y,0,p);
   const key=`${s}:${top}`;if(key===lastCrop)return;lastCrop=key;
   Object.assign(video.style,{width:1920*s+'px',height:1080*s+'px',left:left+'px',top:top+'px',right:'auto',bottom:'auto',objectFit:'fill',transform:'none'});
  }
