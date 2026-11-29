@@ -220,6 +220,13 @@ body.site-refresh[data-page="contact"] #site-footer {
   }
 }
 
+@media (min-width: 992px) {
+  body.site-refresh:not([data-page="home"]) #header > .container {
+    max-width: none;
+    padding-inline: clamp(18px, 3vw, 48px);
+  }
+}
+
 .site-refresh #header .container {
   height: 100%;
 }
@@ -9681,16 +9688,6 @@ body[data-page="dashboard"] .sc-dash-hero + .sc-section + .sc-section {
   box-shadow: none;
 }
 
-@media (hover: hover) {
-  .sc-guide-card.is-featured:hover,
-  .sc-guide-card.is-featured.is-visible:hover {
-    border-color: rgba(255, 166, 54, 0.9);
-    box-shadow: none;
-    transform: none;
-    /* No `scale` -- same border-blink reason as the shared card treatment. */
-    translate: 0 -10px;
-  }
-}
 
 .sc-guide-card h3 { font-size: 1.18rem; }
 
@@ -14328,8 +14325,8 @@ body[data-page="home"] .sc-home-help-section {
 .site-refresh a.sc-back-home:focus-visible { outline: 2px solid #ffad43; outline-offset: 3px; }
 .sc-nav-open .sc-back-home { visibility: hidden; }
 
-/* The Guides index and compare pages share the Metrics stage, tile finish and neutral dividers. */
-body.site-refresh:is([data-page="devices"], [data-page="software"], [data-page="exchanges"], [data-page="guides"]:has(.sc-guide-nav)) {
+/* Use the Metrics palette across reference pages. Quickstart owns its cinematic backdrop. */
+body.site-refresh:is([data-page="devices"], [data-page="software"], [data-page="exchanges"], [data-page="glossary"], [data-page="guides"]:not([data-arrival="galaxy"])) {
   --sc-paper: var(--sc-dash-black);
   --sc-surface: #171717;
   --sc-line: var(--sc-metrics-border);
@@ -14338,14 +14335,14 @@ body.site-refresh:is([data-page="devices"], [data-page="software"], [data-page="
   background: var(--sc-paper);
 }
 
-body.site-refresh:is([data-page="devices"], [data-page="software"], [data-page="exchanges"], [data-page="guides"]:has(.sc-guide-nav)) .sc-section {
+body.site-refresh:is([data-page="devices"], [data-page="software"], [data-page="exchanges"], [data-page="glossary"], [data-page="guides"]:not([data-arrival="galaxy"])) .sc-section {
   background: var(--sc-paper);
 }
 
-body.site-refresh:is([data-page="devices"], [data-page="software"], [data-page="exchanges"], [data-page="guides"]:has(.sc-guide-nav)) :is(.sc-card, .sc-detail, .sc-table-wrap, .sc-finder, .sc-tool-band) {
+body.site-refresh:is([data-page="devices"], [data-page="software"], [data-page="exchanges"], [data-page="glossary"], [data-page="guides"]:not([data-arrival="galaxy"])) :is(.sc-card, .sc-detail, .sc-table-wrap, .sc-finder, .sc-tool-band, .sc-glossary-tools, .sc-glossary-card, .sc-guide-next) {
   background: var(--sc-metrics-card);
 }
 
-body.site-refresh:is([data-page="devices"], [data-page="software"], [data-page="exchanges"], [data-page="guides"]:has(.sc-guide-nav)) :is(.sc-card, .sc-detail, .sc-table-wrap, .sc-finder, .sc-tool-band):where(:not(:hover, :focus-within)) {
+body.site-refresh:is([data-page="devices"], [data-page="software"], [data-page="exchanges"], [data-page="glossary"], [data-page="guides"]:not([data-arrival="galaxy"])) :is(.sc-card, .sc-detail, .sc-table-wrap, .sc-finder, .sc-tool-band, .sc-glossary-tools, .sc-glossary-card, .sc-guide-next):where(:not(:hover, :focus-within)) {
   border-color: var(--sc-metrics-border);
 }

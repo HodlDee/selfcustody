@@ -128,10 +128,7 @@
      single button. Either way the opener is the .sc-nav-menu-toggle; on Guides
      it is just the arrow rather than the whole label. */
   const menuOpener = menu => menu?.querySelector(".sc-nav-menu-toggle");
-  const cockpitHeader = Boolean(document.getElementById("scene-viewport"));
-  const navDesktop = window.matchMedia(cockpitHeader
-    ? "(min-width: 1200px), (min-width: 992px) and (min-aspect-ratio: 6/5)"
-    : "(min-width: 992px)");
+  const navDesktop = window.matchMedia("(min-width: 992px)");
   let navHoverCloseTimer;
   const clickedNavMenus = new WeakSet();
 
