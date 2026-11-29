@@ -11,8 +11,13 @@ html.first-person-flight{scrollbar-gutter:auto}
 #jump-video[data-perspective="first-person"]{background:#000}
 #arrival-article{position:fixed;inset:0;width:100%;height:100%;border:0;background:#101010;z-index:20;visibility:hidden}
 #arrival-article.active{visibility:visible}
-#arrival-article.quickstart-opaque-arrival{--quickstart-frame-background:#080a0d}
+#arrival-article.quickstart-opaque-arrival{background:#080a0d;z-index:32}
 .quickstart-guide-handoff #scene-viewport::after{content:"";position:absolute;inset:0;z-index:2;background:#080a0d;pointer-events:none}
+/* Width-fitted film can end above the bottom of the guide. Blend that edge
+    into the charcoal behind the film, including while the text is arriving. */
+@media (min-width:1200px) and (aspect-ratio < 16/9), (6/5 < aspect-ratio < 16/9){
+ .quickstart-guide-handoff #jump-video{mask-image:linear-gradient(to bottom,#000 calc(100% - var(--quickstart-film-edge,0%)),transparent)}
+}
 body.in-flight #site-header{opacity:0;pointer-events:none;transition:opacity .22s}
 body.at-article #site-header{visibility:hidden}
 .video-review{position:fixed;bottom:14px;left:50%;transform:translateX(-50%);z-index:60;border:1px solid #b8844160;border-radius:12px;background:#08131eee;padding:10px 14px;box-shadow:0 6px 24px #0005;max-width:calc(100vw - 24px);font:12px/1.4 system-ui,sans-serif;color:#e7e1d7}
@@ -27,6 +32,10 @@ body.at-article #back-to-cockpit{display:inline-flex;width:44px;height:44px;padd
  display:none;position:fixed;top:calc(16px + env(safe-area-inset-top,0px));right:calc(16px + env(safe-area-inset-right,0px));
  z-index:60;width:44px;height:44px;padding:0;place-items:center;border:1px solid #e8c79966;border-radius:8px;
  background:#081320d9;color:#fff0dc;cursor:pointer;
+}
+#quickstart-loading:not([hidden]){
+ position:fixed;z-index:60;top:calc(env(safe-area-inset-top,0px) + 16px);right:calc(env(safe-area-inset-right,0px) + 66px);
+ padding:8px 12px;border-radius:8px;background:#101317f5;color:#fff0d8;font:600 14px/1.5 Jost,sans-serif;
 }
 body.in-flight:not(.at-article) #quickstart-flight-skip{display:grid;transition:opacity 240ms ease}
 body.quickstart-clouds-arriving #quickstart-flight-skip{opacity:0;pointer-events:none}

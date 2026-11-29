@@ -1,9 +1,7 @@
 #cutscenes-toggle{position:fixed;right:calc(env(safe-area-inset-right, 0px) + 16px);bottom:calc(env(safe-area-inset-bottom, 0px) + 16px);z-index:2147483000;box-sizing:border-box;display:flex;align-items:center;justify-content:center;width:44px;min-height:44px;padding:0;border:1px solid #ad784388;border-radius:9px;background:#17191ded;color:#f5ecdf;box-shadow:0 3px 12px #0005;cursor:pointer}#cutscenes-toggle:focus-visible{outline:2px solid #e8b361;outline-offset:3px}
 #cutscenes-toggle svg{flex:none}
-#cutscenes-toggle[aria-checked="true"] svg{color:#f5d39d}
-#cutscenes-toggle[aria-checked="false"] svg{color:#c4bcb1}
-#cutscenes-toggle .cutscenes-on{fill:#ffc267;stroke:none}
-#cutscenes-toggle .cutscenes-off{stroke:#ef8d83;stroke-width:2.2}
+#cutscenes-toggle .cutscenes-on{fill:#76d993;stroke:none}
+#cutscenes-toggle .cutscenes-off{stroke:#f38c85}
 #cutscenes-toggle[aria-checked="true"] .cutscenes-off,
 #cutscenes-toggle[aria-checked="false"] .cutscenes-on{display:none}
 body:has(.cockpit-preloader.is-presented)>#cutscenes-toggle{display:none}@media(max-width:600px){#cutscenes-toggle{right:calc(env(safe-area-inset-right, 0px) + 12px);bottom:calc(env(safe-area-inset-bottom, 0px) + 12px)}}
