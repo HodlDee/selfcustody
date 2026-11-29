@@ -148,33 +148,6 @@ body.sc-nav-open #back-to-launch,body.sc-nav-open #back-to-cockpit{visibility:hi
  body.site-refresh:has(#scene-viewport) #header .sc-brand-domain{height:15px;font-size:10px;margin-bottom:0}
 }
 
-/* Step 1: header layout follows the stacked cockpit composition. */
-@media(min-width:992px) and (max-width:1199px) and (max-aspect-ratio:6/5){
- .site-refresh #header{height:70px}
- .site-refresh #header .sc-brand{position:absolute;left:50%;top:20px;transform:translateX(-50%);margin:0!important}
- .site-refresh #header #navbar{margin-left:auto}
- .site-refresh #navbar:not(.navbar-mobile)>ul{display:none}
- .site-refresh #navbar .mobile-nav-toggle{display:block;color:#fff}
- .site-refresh #navbar.navbar-mobile{width:100vw;height:100dvh;background:rgba(25,25,25,.98)}
- .site-refresh #navbar.navbar-mobile>ul{display:flex;flex-direction:column;align-items:stretch;height:auto;padding:6px 0 0;background:var(--sc-surface)}
- .site-refresh #navbar.navbar-mobile>ul>li+li{border-top:1px solid #ffffff12}
- .site-refresh #navbar.navbar-mobile>ul>li:has(>.sc-contact-link){margin-top:auto;border-top:0}
- .site-refresh #navbar.navbar-mobile a,.site-refresh #navbar.navbar-mobile a:focus{padding:15px 22px;color:var(--sc-ink);font-size:21px;font-weight:600;letter-spacing:-.01em}
- .site-refresh #navbar.navbar-mobile .sc-contact-link{justify-content:center;margin:20px 16px 16px;padding:15px 22px;font-size:18px}
- .site-refresh #navbar.navbar-mobile .mobile-nav-toggle{top:calc((70px - 1px - 1em)/2);right:clamp(16px,3vw,60px)}
- .site-refresh #navbar.navbar-mobile .sc-guides-split{grid-template-columns:1fr 44px}
- .site-refresh #navbar.navbar-mobile .sc-nav-menu-toggle{width:100%;justify-content:space-between;padding:15px 22px;color:var(--sc-ink);font-size:21px;font-weight:600;letter-spacing:-.01em}
- .site-refresh #navbar.navbar-mobile .sc-guides-split>.sc-nav-menu-toggle{width:44px;justify-content:center;padding:11px 8px}
- .site-refresh #navbar.navbar-mobile .sc-nav-menu-chevron{width:9px;height:9px}
- .site-refresh #navbar.navbar-mobile .sc-nav-submenu{position:static;display:none;min-width:0;margin:0 22px 12px;padding:2px 0 2px 16px;visibility:visible;opacity:1;background:none;border:0;border-left:2px solid #f28a0066;border-radius:0;box-shadow:none;transform:none;pointer-events:auto}
- .site-refresh #navbar.navbar-mobile .sc-nav-submenu::before{content:none}
- .site-refresh #navbar.navbar-mobile .sc-nav-menu.is-open>.sc-nav-submenu{display:block}
- .site-refresh #navbar.navbar-mobile .sc-nav-submenu a{padding:11px 12px;color:#ffffffc7;font-size:16px;font-weight:500;letter-spacing:normal}
- .site-refresh #navbar.navbar-mobile .sc-nav-tool-item{margin-top:4px;padding-top:8px;border-top:1px solid #ffffff1a}
- .site-refresh #navbar.navbar-mobile .sc-nav-tool-item.is-paired{margin-top:0;padding-top:0;border-top:0}
- .site-refresh #navbar.navbar-mobile .sc-nav-submenu a.sc-nav-tool-link{color:#ffc07f}
-}
-
 /* Blend the narrow desktop header into the laptop header, rather than
    changing the wordmark and navigation spacing at exactly 1200px. */
 @media(min-width:992px) and (min-height:501px) and (min-aspect-ratio:6/5){
