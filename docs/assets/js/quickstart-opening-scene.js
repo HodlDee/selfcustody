@@ -120,7 +120,11 @@ window.createQuickstartOpeningScene=function(scene,video,lead,firstFrame,ringApp
   return {el,origin:{x:(cameraFocus.x-r.x)/localScale,y:(cameraFocus.y+sceneTop-r.y)/localScale}};
  }).filter(Boolean);
  // Keep the near cockpit opaque and in front of the space bridge.
- for(const {el} of nearLayers)if(el!==header)el.style.zIndex='40';
+ for(const {el} of nearLayers){
+  // In short landscape the cockpit photo includes the sky behind the island.
+  if(el===header||(el.classList.contains('cabin-mobile-art')&&d.querySelector('.cabin-mobile-wide').offsetHeight))continue;
+  el.style.zIndex='40';
+ }
  if(header)header.style.setProperty('opacity','1','important');
  viewport.dataset.exitCamera=JSON.stringify({opening,focus:cameraFocus,zoom:cameraZoom,pan:cameraPan,duration:exitDuration+exitDelay});
  // Preserve the appearance at click time even when the hover state goes away.
@@ -166,13 +170,14 @@ window.createQuickstartOpeningScene=function(scene,video,lead,firstFrame,ringApp
     rgba[i+3]=Math.round(rgba[i+3]*edge*edge*(3-2*edge));
    }
    pctx.putImageData(pixels,0,0);
-   const liveMask=d.createElement('canvas');liveMask.width=1536;liveMask.height=1024;
-   liveMask.getContext('2d').drawImage(c,945.725,202.141,1536*.61846306,1024*.61846306,0,0,1536,1024);
-   layer.el.style.setProperty('mask-image',`url("${liveMask.toDataURL('image/png')}")`,'important');
+   // The live island keeps its loaded silhouette while this film layer fades in.
   }
   skyContext.globalCompositeOperation='destination-out';skyContext.drawImage(mask,0,0,1920,1080);
   bridge.append(c);patches.set(layer.selector,c);masks.set(layer.selector,mask);
  }
+ // These full-frame masks are only needed while cutting the film layers.
+ for(const mask of masks.values())mask.width=0;
+ masks.clear();
  // Keep the planet behind the now-transparent island silhouette.
  if(responsive&&patches.has('.quickstart-station'))bridge.append(patches.get('.quickstart-station'));
  skyContext.globalCompositeOperation='destination-over';skyContext.fillStyle=skyTone;skyContext.fillRect(0,0,1920,1080);
@@ -238,6 +243,6 @@ window.createQuickstartOpeningScene=function(scene,video,lead,firstFrame,ringApp
   }
   if(running)costs.push(performance.now()-tick);
  }
- function destroy(){delete viewport.dataset.exitCamera;d.documentElement.classList.remove('quickstart-native-flight');style.remove();backdrop.remove();bridge.remove();for(const [el,value] of saved){if(value===null)el.removeAttribute('style');else el.setAttribute('style',value)}}
+ function destroy(){delete viewport.dataset.exitCamera;d.documentElement.classList.remove('quickstart-native-flight');style.remove();backdrop.remove();bridge.remove();for(const canvas of bridge.children)canvas.width=0;for(const [el,value] of saved){if(value===null)el.removeAttribute('style');else el.setAttribute('style',value)}}
  return {render,destroy};
 };

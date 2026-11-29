@@ -25,6 +25,10 @@
      guide has never set the flag below, and their first click on Home must not
      play a launch. Clearing the fragment afterwards keeps one canonical URL in
      the address bar and stops a refresh from looking like a different page. */
+  if (window.location.hash === "#quickstart") {
+    window.location.replace("guides/quickstart.html");
+    return;
+  }
   if (window.location.hash === "#cockpit") {
     try { sessionStorage.setItem(KEY, "1"); } catch (e) {}
     try {

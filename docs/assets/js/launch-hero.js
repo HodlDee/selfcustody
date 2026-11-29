@@ -20,15 +20,16 @@ function resize(){
    // Fit source rows 505..950 (nose through launchpad) below the welcome copy.
    const copyBottom=launchTitle.offsetTop+launchTitle.offsetHeight;
    const subjectTop=copyBottom+(compactTablet?16:64),subjectBottom=height-(compactTablet?48:64);
-   // The art extends 484 source pixels to the right of the centered rocket.
-   // Keep that edge beyond the viewport even when height limits the subject fit.
-   const scale=Math.max(width/968,Math.min((subjectBottom-subjectTop)/445,width*2.6/1536));
-   const rocketTop=subjectTop+(subjectBottom-subjectTop-445*scale)/2;
+   // The billboard lettering ends at source x=800. Frame the rocket in the
+   // remaining landscape; the movie reads these same bounds at ignition.
+   const letteringEnd=804;
+   const scale=Math.max(width/(1536-letteringEnd),Math.min((subjectBottom-subjectTop)/445,width*2.6/1536));
+   const rocketTop=Math.max(subjectTop,subjectTop+(subjectBottom-subjectTop-445*scale)/2);
    tabletSkyBottom=rocketTop;
-   const windowTop=copyBottom+8;
+   const windowTop=Math.min(copyBottom+8,rocketTop-48);
    Object.assign(mobileScene.style,{width:width+'px',height:(height-windowTop)+'px',left:'0px',top:windowTop+'px'});
    mobileScene.style.setProperty('--tablet-art-width',(1536*scale)+'px');
-   mobileScene.style.setProperty('--tablet-art-left',(width/2-1052*scale)+'px');
+   mobileScene.style.setProperty('--tablet-art-left',Math.min(width/2-1052*scale,-letteringEnd*scale)+'px');
    mobileScene.style.setProperty('--tablet-art-top',(rocketTop-505*scale-windowTop)+'px');
    mobileScene.style.setProperty('--scene-scale',String(scale));
   }else{

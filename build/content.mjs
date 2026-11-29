@@ -204,6 +204,7 @@ const currentYear = new Date().getFullYear();
         <aside class="video-review" hidden inert aria-hidden="true" aria-label="Transition preview controls"><div class="review-status" role="status" aria-live="polite">Preparing the sequence&hellip;</div><div class="review-buttons"><button id="sequence-play" disabled>Play shorter sequence</button><button id="sequence-reset">Reset</button><button id="sequence-skip">Skip to article</button></div><input id="sequence-time" type="range" min="0" max="6" value="0" step=".01" aria-label="Sequence preview time"></aside>
         <button id="back-to-cockpit" type="button" aria-label="Back to cockpit" title="Back to cockpit">${backArrow}</button>
         <a id="back-to-launch" href="launch.html" aria-label="Back to launch" title="Back to launch">${backArrow}</a>
+        <div id="quickstart-loading" role="status" hidden>Loading Quickstart flight…</div>
         <button id="quickstart-flight-skip" type="button" aria-label="Skip Quickstart cutscene" title="Skip Quickstart cutscene">${fastForwardIcon}</button>
         <div id="cockpit-arrival-shade" aria-hidden="true"></div>`
     },

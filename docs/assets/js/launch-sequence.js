@@ -104,8 +104,9 @@
   if(busy&&!leaving)framing=requestAnimationFrame(frameRocket);
  }
  function warm(){
+  if(reduced.matches||window.cutscenesEnabled?.()===false)return;
   if(warmed)return;warmed=true;
-  if(!reduced.matches){video.src=videoSource();video.preload='auto';video.load();}
+  video.src=videoSource();video.preload='auto';video.load();
   // Installed browsers can retain the launch status-bar tint across an iframe swap.
   // Give the cockpit its own document so the system can sample its background.
   if(standalone)return;
@@ -216,6 +217,7 @@
   };
   if(video.requestVideoFrameCallback)video.requestVideoFrameCallback(reveal);else requestAnimationFrame(reveal);
  });
+ window.addEventListener('sc-cutscenes-change',event=>{if(event.detail?.enabled)warm()});
  links.forEach(link=>{link.addEventListener('click',launch);link.addEventListener('pointerenter',warm,{once:true});link.addEventListener('focus',warm,{once:true});});
  skip.addEventListener('click',()=>enter(true,true));
  video.addEventListener('ended',()=>enter(true));
@@ -228,7 +230,7 @@
   if(!history.state?.scLaunchCockpit)restoreLaunch();
  });
  window.addEventListener('popstate',event=>{
-  if(event.state?.scLaunchCockpit){if(!showCockpit(false))location.reload()}
+  if(event.state?.scLaunchCockpit){if(!cockpitVisible&&!showCockpit(false))location.reload()}
   else if(cockpitVisible){restoreLaunch();links[0].focus({preventScroll:true})}
  });
 })();

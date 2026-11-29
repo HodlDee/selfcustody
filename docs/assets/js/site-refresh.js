@@ -285,9 +285,9 @@
     }, NAV_TRANSITION_MS);
   };
 
-  // A rotated cockpit tablet returns to desktop navigation without a stale sheet.
+  // A rotated tablet returns to desktop navigation without a stale sheet.
   navDesktop.addEventListener("change", event => {
-    if (cockpitHeader && event.matches && nav.classList.contains("navbar-mobile")) closeNav();
+    if (event.matches && nav.classList.contains("navbar-mobile")) closeNav();
   });
   const toggleNav = () => {
     if (nav.classList.contains("sc-nav-visible")) {

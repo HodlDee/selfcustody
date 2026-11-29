@@ -82,6 +82,7 @@
   }
   const reduced=w.matchMedia('(prefers-reduced-motion: reduce)');
   const ease=(t,leaving)=>leaving?t*t*(3-2*t):1-Math.pow(1-t,4);
+  const entryDuration=()=>departing?420:geometry.compact?600:1050;
   const moving=()=>[...entries.values()].some(entry=>entry.motion);
   function layout(){
    const x=gate.offsetLeft,y=gate.offsetTop,width=gate.offsetWidth;
@@ -135,16 +136,16 @@
     if(!visible(entry))continue;count++;
     // Once departure starts, complete it to the left even if selected again.
     // That destination can then re-enter from the right through a free slot.
-    if(key===selected&&entry.motion?.to!==-1&&entry.p>=0)aim(entry,0,geometry.compact?600:1050);
+    if(key===selected&&entry.motion?.to!==-1&&entry.p>=0)aim(entry,0,entryDuration());
     else{
      const exit=-1;
      if(Math.abs(entry.p-exit)<.0001){entry.motion=null;setVisible(entry,false);count--;continue}
-     aim(entry,exit,geometry.compact?360:650);
+     aim(entry,exit,departing?220:geometry.compact?360:650);
     }
     if(entry.el===gate)gate.inert=key!==selected||entry.motion?.to===-1;
    }
    const next=entries.get(selected);
-   if(!visible(next)&&count<(geometry.compact?1:2)){next.p=rightEdge(next);paint(next);setVisible(next,true);aim(next,0,geometry.compact?600:1050)}
+   if(!visible(next)&&count<(geometry.compact?1:2)){next.p=rightEdge(next);paint(next);setVisible(next,true);aim(next,0,entryDuration())}
   }
   function tick(now){
    frame=0;
@@ -235,7 +236,10 @@
    if(!entries.has(key))return;
    departing=true;
    clearPending();w.clearTimeout(timer);timer=0;
-   selected=wanted=key;stage.dataset.orbitSelection=key;settle();
+   selected=wanted=key;stage.dataset.orbitSelection=key;
+   if(reduced.matches){settle();return}
+   for(const entry of entries.values())entry.motion=null;
+   reconcile();if(!frame&&moving())frame=w.requestAnimationFrame(tick);
   }
   return {reset,depart,get selected(){return selected}};
  };

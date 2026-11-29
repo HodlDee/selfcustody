@@ -18,6 +18,8 @@
  let rocketPose=null,menuOrbit=null;
  const arrivalShade=document.getElementById('cockpit-arrival-shade');
  const flightSkip=document.getElementById('quickstart-flight-skip');
+ const loadingNotice=document.getElementById('quickstart-loading');
+ const cockpitTitle=document.title;
  let fromLaunch=false,hostedLaunch=false;
  if(window.self===window.top){try{const stamp=Number(sessionStorage.getItem('sc-launch-arrival'));fromLaunch=stamp>0&&Date.now()-stamp<15000;sessionStorage.removeItem('sc-launch-arrival')}catch{}}
  // Only the visible portrait cockpit opts the outer browser window into its safe areas.
@@ -262,47 +264,29 @@
   if(roofArt)installPhoneRoof(roofArt);
   w.flightMockup?.seek(0);sceneReady=true;scene.classList.add('ready');ready();
  });
- // Fade the complete charcoal/cloud/star composition as one layer. Fading its
- // base and cloud alpha separately darkens the midpoint of the crossfade.
- function prepareArrivalBackground(d){
-  const w=article.contentWindow,group=d.createElement('div');
-  group.className='quickstart-arrival-background';group.setAttribute('aria-hidden','true');
-  const layers=[...d.querySelectorAll('.sc-guide-head,.sc-guide-body')].map(source=>{
-   const layer=d.createElement('div');group.append(layer);return {source,layer};
-  });
-  d.body.prepend(group);
-  const update=()=>{
-   group.style.height=Math.max(w.innerHeight,...[...d.body.children].filter(el=>el!==group).map(el=>el.getBoundingClientRect().bottom+w.scrollY))+'px';
-   for(const {source,layer} of layers){
-    const r=source.getBoundingClientRect(),cs=w.getComputedStyle(source,'::before');
-    const shift=new w.DOMMatrix(w.getComputedStyle(source).transform).m42;
-    Object.assign(layer.style,{position:'absolute',left:(r.left+w.scrollX+(parseFloat(cs.left)||0))+'px',top:(r.top+w.scrollY-shift+(parseFloat(cs.top)||0))+'px',width:cs.width==='auto'?r.width+'px':cs.width,height:cs.height==='auto'?r.height+'px':cs.height});
-    for(const key of ['backgroundImage','backgroundSize','backgroundPosition','backgroundRepeat','maskImage','maskSize','maskPosition','maskRepeat','clipPath','opacity'])layer.style[key]=cs[key];
-   }
-  };
-  const observer=new w.ResizeObserver(update);for(const {source} of layers)observer.observe(source);
-  w.addEventListener('resize',update);update();
- }
  article.addEventListener('load',async()=>{try{const d=article.contentDocument;
   d.querySelector('.sc-back-home')?.remove();
-  /* The guide ships the galaxy arrival stylesheet in its own head now, with
-     the build's version on it. Injecting a second copy here under a
-     hand-written ?v=9 fetched the same rules twice and pinned one of them to
-     a version that stops moving when the file changes -- so the frame could
-     end up styled by a stale copy the rest of the site had already replaced.
-     Reuse whatever the document already carries; only inject when it carries
-     nothing, which is the non-galaxy arrival that has no generated link.
-
-     Cascade order is already right and deliberately so: the hero sheet sits
-     after the arrival sheet because the two collide at equal specificity on
-     the cloud artwork, and the later one has to be the hero's. Appending here
-     would put the arrival last and hide the clouds on a direct visit. */
+  // Home targets the cockpit already hosting this frame. A hash navigation
+  // alone leaves the guide on screen.
+  d.addEventListener('click',event=>{
+   if(event.defaultPrevented||event.button!==0||event.metaKey||event.ctrlKey||event.shiftKey||event.altKey)return;
+   const link=event.target.closest('a[href]');
+   if(!link||link.target==='_blank'||link.href!==new URL('../index.html#cockpit',d.baseURI).href)return;
+   event.preventDefault();
+   returnToCockpit();
+  },true);
+  // Published guides already carry the versioned arrival stylesheet.
   const wanted=galaxyArrival?'quickstart-galaxy-arrival.css':'quickstart-arrival.css';
   const existing=d.querySelector(`link[rel="stylesheet"][href*="${wanted}"]`);
   if(!existing){
    const l=d.createElement('link');l.rel='stylesheet';l.href='../assets/css/'+wanted;
    await new Promise(r=>{l.onload=r;l.onerror=r;d.head.append(l)});
-  }await d.fonts.ready;if(galaxyArrival){d.documentElement.classList.add('quickstart-arrival-layer');prepareArrivalBackground(d);article.style.background='var(--quickstart-frame-background, transparent)';article.style.zIndex='32';d.documentElement.style.setProperty('--arrival-background',state==='article'?'1':'0')}d.documentElement.style.setProperty('--arrival-content',state==='article'?'1':'0');articleReady=true}catch{}});
+  }
+  await d.fonts.ready;
+  if(galaxyArrival)article.classList.add('quickstart-opaque-arrival');
+  else d.documentElement.style.setProperty('--arrival-content',state==='article'?'1':'0');
+  articleReady=true;
+ }catch{}});
  // Loading a local blob makes replay and frame seeking reliable on the simple preview server.
  const standardSource=video.dataset.source||'assets/video/quickstart-runway-moon-v14.mp4';
  const connection=navigator.connection,constrained=connection?.saveData||/^(slow-2g|2g|3g)$/.test(connection?.effectiveType||'');
@@ -511,53 +495,110 @@
   cameraLayers=[];departureFrame=null;registeredFrame=-1;registeredGate=null;
  }
  function cancel(){runId++;seekId++;cancelAnimationFrame(raf);raf=0;video.pause();menuOrbit?.reset();arrivalAnimations.forEach(a=>a.cancel());arrivalAnimations=[];if(arrivalShade)arrivalShade.style.opacity='0'}
- function resetAll(){cancel();openingTiming();resetDeparture();restingPose?.clear();restingPose=null;state='idle';time=0;play.textContent='Play sequence';video.classList.remove('active');video.style.opacity=0;article.classList.remove('active');article.inert=true;article.setAttribute('aria-hidden','true');scene.inert=false;document.body.classList.remove('in-flight','at-article','quickstart-clouds-arriving','quickstart-guide-handoff');flightSkip.inert=false;if(videoReady)video.currentTime=0;if(sceneReady){exterior(0);scene.contentWindow.flightMockup.seek(0);if(openingLead)restingPose=window.createQuickstartRestingPose(scene,openingLead);idleRings(true);}if(articleReady){article.contentDocument.documentElement.style.setProperty('--arrival-background','0');article.contentDocument.documentElement.style.setProperty('--arrival-title','0');article.contentDocument.documentElement.style.setProperty('--arrival-content','0');article.contentWindow.scrollTo(0,0)}scrub.value=0;ready()}
- function showArticle(progress,contentProgress,titleProgress){
+ function resetAll(){loadingNotice.hidden=true;cancel();openingTiming();resetDeparture();restingPose?.clear();restingPose=null;state='idle';time=0;play.textContent='Play sequence';video.classList.remove('active');video.style.opacity=0;article.classList.remove('active');article.inert=true;article.setAttribute('aria-hidden','true');scene.inert=false;document.body.classList.remove('in-flight','at-article','quickstart-clouds-arriving','quickstart-guide-handoff');flightSkip.inert=false;if(videoReady)video.currentTime=0;if(sceneReady){exterior(0);scene.contentWindow.flightMockup.seek(0);if(openingLead)restingPose=window.createQuickstartRestingPose(scene,openingLead);idleRings(true);}if(articleReady){if(!galaxyArrival)article.contentDocument.documentElement.style.setProperty('--arrival-content','0');article.contentWindow.scrollTo(0,0)}scrub.value=0;ready()}
+ function displayCockpit(){
+  resetAll();
+  viewportOwner.document.title=cockpitTitle;
+  state='entering';
+  const camera=cockpitCamera('enter');
+  if(camera){
+   arrivalAnimations.push(camera);
+   const id=runId;
+   Promise.all(arrivalAnimations.map(animation=>animation.finished)).then(()=>{
+    if(id!==runId)return;
+    arrivalAnimations=[];
+    state='idle';
+   }).catch(()=>{});
+  }else state='idle';
+  scene.contentDocument.querySelector('.choice-quickstart')?.focus({preventScroll:true});
+ }
+ function returnToCockpit(){
+  if(state!=='article')return;
+  window.pageTransition.run(()=>{
+   const {scQuickstart,...cockpitState}=viewportOwner.history.state||{};
+   viewportOwner.history.pushState(cockpitState,'','#cockpit');
+   if(article.contentDocument.body.classList.contains('sc-nav-open')){
+    article.contentDocument.querySelector('.mobile-nav-toggle')?.click();
+   }
+   displayCockpit();
+  });
+ }
+ viewportOwner.addEventListener('popstate',event=>{
+  if(!viewportActive||captureFrame)return;
+  if(event.state?.scQuickstart&&articleReady&&state!=='article'){
+   cancel();scene.inert=true;document.body.classList.add('in-flight');showArticle(1);
+  }else if(!event.state?.scQuickstart&&state==='article')displayCockpit();
+ });
+ function finishArticle(){
+  state='article';document.body.classList.add('at-article');
+  video.classList.remove('active');video.pause();
+  status.textContent='Quickstart article';play.textContent='Replay sequence';
+  if(viewportActive&&!captureFrame){
+   const history=viewportOwner.history;
+   if(!history.state?.scQuickstart)history.pushState({...history.state,scQuickstart:true},'','#quickstart');
+   viewportOwner.document.title=article.contentDocument.title;
+   const heading=article.contentDocument.querySelector('h1');
+   if(heading){heading.tabIndex=-1;heading.focus({preventScroll:true})}
+  }
+ }
+ function showArticle(progress){
   // Blend the fully painted guide over the still-visible flight video.
-  article.classList.toggle('quickstart-opaque-arrival',galaxyArrival);
   article.style.opacity=galaxyArrival?String(articleReady?smooth(progress):0):'';
   article.classList.add('active');article.inert=progress<1;article.setAttribute('aria-hidden',String(progress<1));
   const cloudsArriving=galaxyArrival&&articleReady&&progress>0;
   document.body.classList.toggle('quickstart-clouds-arriving',cloudsArriving);
   flightSkip.inert=cloudsArriving;
-  if(articleReady){
-   const root=article.contentDocument.documentElement;
-   const content=contentProgress===undefined?smooth((progress-.12)/.88):contentProgress;
-   root.style.setProperty('--arrival-content',content);
-   root.style.setProperty('--arrival-title',titleProgress===undefined?content:titleProgress);
-   if(galaxyArrival)root.style.setProperty('--arrival-background',1);
+  if(articleReady&&!galaxyArrival){
+   article.contentDocument.documentElement.style.setProperty('--arrival-content',smooth((progress-.12)/.88));
   }
   video.style.opacity=galaxyArrival?'1':String(1-smooth(progress));
-  if(progress>=1&&articleReady){state='article';document.body.classList.add('at-article');video.classList.remove('active');video.pause();status.textContent='Quickstart article';play.textContent='Replay sequence'}
+  if(progress>=1&&articleReady&&state!=='article')finishArticle();
  }
  async function revealArticle(){
   if(state==='fading'||state==='article')return;
   // Freeze the outgoing view until it is covered, including a skipped video.
-  cancelAnimationFrame(raf);video.pause();state='fading';
+  cancelAnimationFrame(raf);runId++;video.pause();loadingNotice.hidden=true;state='fading';
   await window.pageTransition.run(async()=>{
    cancel();resetDeparture();scene.inert=true;document.body.classList.add('in-flight');
    const deadline=performance.now()+8000;
    while(!articleReady&&performance.now()<deadline)await new Promise(resolve=>setTimeout(resolve,40));
-   if(!articleReady){location.assign(article.src);return}
-   showArticle(1,1,1);
+   if(!articleReady){viewportOwner.location.assign(article.src);return}
+   showArticle(1);
   });
  }
  function renderVideo(){time=videoOffset+video.currentTime;scrub.value=time;
   if(firstPerson)renderDeparture(video.currentTime);
-  document.body.classList.toggle('quickstart-guide-handoff',galaxyArrival&&video.currentTime>=4.2);
+  // Ease in the old film's 80-source-pixel feather before the crop opens at 3.65s.
+  const handoff=galaxyArrival&&video.currentTime>=3.4;
+  document.body.classList.toggle('quickstart-guide-handoff',handoff);
+  if(handoff){
+   const edge=smooth((video.currentTime-3.4)/.25)*80/1080*100;
+   video.style.setProperty('--quickstart-film-edge',edge+'%');
+  }
   const fadeEnd=duration()-.05;
   const fadeStart=galaxyArrival?Math.min(4.85,fadeEnd-.4):duration()-(firstPerson?.45:.9);
   const p=clamp((video.currentTime-fadeStart)/(fadeEnd-fadeStart));
-  const titleProgress=galaxyArrival?clamp((video.currentTime-4.03)/1.15):0;
-  const textProgress=galaxyArrival?smooth((video.currentTime-4.60)/1.0):0;
-  if(p>0||titleProgress>0)showArticle(p,galaxyArrival?textProgress:undefined,galaxyArrival?titleProgress:undefined);else{if(!firstPerson)video.style.opacity=smooth(video.currentTime/.1);if(video.currentTime<.14)matchRocket(introDuration+Math.floor((video.currentTime+.0001)*24)/24);status.textContent=galaxyArrival?(video.currentTime<2.8?'Approaching the gate…':video.currentTime<3.5?'Through the gate, past the Moon…':video.currentTime<4.85?'Into hyperspace…':'Arriving at the guide…'):(video.currentTime<(firstPerson?3.3:2.4)?'Approaching the gate…':video.currentTime<(firstPerson?4.1:4.5)?'Through the gate, past the Moon…':'Into hyperspace…')}
+  if(p>0)showArticle(p);else{if(!firstPerson)video.style.opacity=smooth(video.currentTime/.1);if(video.currentTime<.14)matchRocket(introDuration+Math.floor((video.currentTime+.0001)*24)/24);status.textContent=galaxyArrival?(video.currentTime<2.8?'Approaching the gate…':video.currentTime<3.5?'Through the gate, past the Moon…':video.currentTime<4.85?'Into hyperspace…':'Arriving at the guide…'):(video.currentTime<(firstPerson?3.3:2.4)?'Approaching the gate…':video.currentTime<(firstPerson?4.1:4.5)?'Through the gate, past the Moon…':'Into hyperspace…')}
  }
  async function start(){if(!cockpitReady())return;if(window.cutscenesEnabled?.()===false){revealArticle();return;}
   // Accept an early click, but finish the entrance before departure to avoid snapping home.
   if(state==='entering'){const arrivalId=runId;try{await Promise.all(arrivalAnimations.map(a=>a.finished))}catch{return}if(arrivalId!==runId)return}
   const gatePose=captureIdleGatePose();
   const ringAppearance=openingLead&&state==='idle'?[...scene.contentDocument.querySelectorAll('.ring-rest,.ring-powered')].map(el=>({el,opacity:scene.contentWindow.getComputedStyle(el).opacity})):null;
-  resetAll();freezeIdleGatePose(gatePose);departureRingAppearance=ringAppearance;if(!travelAllowed()||failed){revealArticle();return}/* Was reduced-motion only. Cutscenes off left this to fall through to the 12-second wait below for a video that is no longer being fetched, so choosing to skip the flight meant staring at 'Preparing the sequence'. */state='loading';const id=runId;status.textContent='Preparing the sequence…';const timeout=performance.now()+12000;while(!videoReady&&performance.now()<timeout&&!failed){await new Promise(r=>setTimeout(r,60));if(id!==runId)return}if(id!==runId)return;if(!videoReady){revealArticle();return}
+  resetAll();freezeIdleGatePose(gatePose);departureRingAppearance=ringAppearance;
+  if(!travelAllowed()||failed){revealArticle();return}
+  const id=runId;
+  state='loading';scene.inert=true;
+  document.body.classList.add('in-flight');
+  loadingNotice.hidden=videoReady;
+  flightSkip.focus({preventScroll:true});
+  const timeout=performance.now()+12000;
+  while(!videoReady&&performance.now()<timeout&&!failed){
+   await new Promise(resolve=>setTimeout(resolve,60));
+   if(id!==runId)return;
+  }
+  loadingNotice.hidden=true;
+  if(!videoReady){revealArticle();return}
   if(video.seeking)await new Promise(resolve=>video.addEventListener('seeked',resolve,{once:true}));if(id!==runId)return;
   if(firstPerson){
    prepareDeparture();idleRings(false);scene.inert=true;document.body.classList.add('in-flight');state='video';video.classList.add('active');video.style.opacity='0';
@@ -571,14 +612,14 @@
  }
  video.addEventListener('ended',()=>{
   if(state!=='video'&&state!=='arriving')return;
-  if(articleReady)showArticle(1,1,1);
+  if(articleReady)showArticle(1);
   else revealArticle();
  });
  let seekId=0;
  async function seek(t){cancel();const id=++seekId;time=t;scrub.value=t;document.body.classList.remove('at-article','quickstart-guide-handoff');article.classList.remove('active');article.inert=true;article.setAttribute('aria-hidden','true');if(t<videoOffset){state='paused';document.body.classList.toggle('in-flight',t>0);video.classList.toggle('active',!!openingLead&&t>0);if(openingLead){prepareDeparture();idleRings(false);scene.inert=t>0;renderAlignedDeparture(0,t)}else exterior(t);return}if(!videoReady)return;state='paused';scene.inert=true;document.body.classList.toggle('in-flight',t>0);if(firstPerson){prepareDeparture();idleRings(false)}else exterior(introDuration);video.classList.add('active');const target=Math.max(0,Math.min(duration()-.001,t-videoOffset+.0001));if(Math.abs(video.currentTime-target)>.005)await new Promise(r=>{video.addEventListener('seeked',r,{once:true});video.currentTime=target});if(id!==seekId)return;renderVideo();if(t>=ending()-.06)showArticle(1)}
  play.addEventListener('click',start);reset.addEventListener('click',resetAll);skip.addEventListener('click',revealArticle);flightSkip.addEventListener('click',revealArticle);scrub.addEventListener('input',()=>seek(Number(scrub.value)));addEventListener('keydown',e=>{if(e.key==='Escape'&&state!=='idle'&&state!=='article')revealArticle()});
  addEventListener('pagehide',()=>{cancel();if(blobUrl)URL.revokeObjectURL(blobUrl)});
- document.getElementById('back-to-cockpit')?.addEventListener('click',()=>window.pageTransition.run(()=>{resetAll();cockpitCamera('enter');scene.contentDocument.querySelector('.choice-quickstart')?.focus({preventScroll:true})}));
+ document.getElementById('back-to-cockpit')?.addEventListener('click',returnToCockpit);
  window.quickstartVideo={cockpitCamera,play:start,reset:resetAll,seek,skip:revealArticle,
   get canReveal(){return cockpitReady()},
   setViewportActive(active){viewportActive=active;syncViewport()},
