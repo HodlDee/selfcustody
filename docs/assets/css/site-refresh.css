@@ -40,6 +40,8 @@
      panel. Warm-tinted rather than pure #000 so it sits in the same family as
      --sc-paper and the panels layered on top of it. */
   --sc-dash-black: #0b0a09;
+  --sc-metrics-card: linear-gradient(150deg, #242424, #171717 72%);
+  --sc-metrics-border: #686868;
   --sc-wash: #211f1c;
   --sc-line: #6e695e;
   --sc-muted: #a49e93;
@@ -7520,8 +7522,8 @@ body[data-page="dashboard"] .sc-dash-hero + .sc-section + .sc-section {
 }
 
 :where(.sc-dash-metrics-grid) .sc-dash-tile {
-  background: linear-gradient(150deg, #242424, #171717 72%);
-  border-color: #686868;
+  background: var(--sc-metrics-card);
+  border-color: var(--sc-metrics-border);
 }
 
 .sc-dash-tile .sc-card-body { display: flex; flex-direction: column; height: 100%; }
@@ -9675,23 +9677,15 @@ body[data-page="dashboard"] .sc-dash-hero + .sc-section + .sc-section {
 
 .sc-guide-card.is-featured {
   position: relative;
-  background:
-    radial-gradient(circle at 100% 0, rgba(242, 138, 0, 0.13), transparent 46%),
-    var(--sc-surface);
   border-color: rgba(242, 138, 0, 0.7);
-  box-shadow: 0 18px 46px rgba(242, 138, 0, 0.075);
+  box-shadow: none;
 }
 
 @media (hover: hover) {
   .sc-guide-card.is-featured:hover,
   .sc-guide-card.is-featured.is-visible:hover {
     border-color: rgba(255, 166, 54, 0.9);
-    box-shadow:
-      0 22px 50px rgba(0, 0, 0, 0.38),
-      0 0 16px rgba(255, 255, 255, 0.3),
-      0 0 42px rgba(255, 186, 84, 0.42),
-      0 0 76px rgba(255, 138, 0, 0.2),
-      inset 0 0 20px rgba(255, 226, 184, 0.05);
+    box-shadow: none;
     transform: none;
     /* No `scale` -- same border-blink reason as the shared card treatment. */
     translate: 0 -10px;
@@ -14333,3 +14327,25 @@ body[data-page="home"] .sc-home-help-section {
 .site-refresh a.sc-back-home:hover { background: #27313a; border-color: #ffad43; }
 .site-refresh a.sc-back-home:focus-visible { outline: 2px solid #ffad43; outline-offset: 3px; }
 .sc-nav-open .sc-back-home { visibility: hidden; }
+
+/* The Guides index and compare pages share the Metrics stage, tile finish and neutral dividers. */
+body.site-refresh:is([data-page="devices"], [data-page="software"], [data-page="exchanges"], [data-page="guides"]:has(.sc-guide-nav)) {
+  --sc-paper: var(--sc-dash-black);
+  --sc-surface: #171717;
+  --sc-line: var(--sc-metrics-border);
+  --sc-matrix-group-bg: #292929;
+  --sc-matrix-highlight-bg: #303030;
+  background: var(--sc-paper);
+}
+
+body.site-refresh:is([data-page="devices"], [data-page="software"], [data-page="exchanges"], [data-page="guides"]:has(.sc-guide-nav)) .sc-section {
+  background: var(--sc-paper);
+}
+
+body.site-refresh:is([data-page="devices"], [data-page="software"], [data-page="exchanges"], [data-page="guides"]:has(.sc-guide-nav)) :is(.sc-card, .sc-detail, .sc-table-wrap, .sc-finder, .sc-tool-band) {
+  background: var(--sc-metrics-card);
+}
+
+body.site-refresh:is([data-page="devices"], [data-page="software"], [data-page="exchanges"], [data-page="guides"]:has(.sc-guide-nav)) :is(.sc-card, .sc-detail, .sc-table-wrap, .sc-finder, .sc-tool-band):where(:not(:hover, :focus-within)) {
+  border-color: var(--sc-metrics-border);
+}
