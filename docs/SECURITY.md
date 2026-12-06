@@ -1,6 +1,6 @@
 # Security Policy
 
-SelfCustody.ca is a static education site. It has no accounts, no database, no
+SelfCustody.io is a static education site. It has no accounts, no database, no
 server-side code, and no analytics. Almost all of it is text.
 
 The exception is the **Entropy Workshop** — `docs/entropy.html` and the
