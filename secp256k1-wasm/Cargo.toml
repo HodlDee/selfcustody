@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2021"
 publish = false
 license = "Unlicense"
-description = "Pinned WebAssembly bindings to libsecp256k1 for the SelfCustody.ca Entropy Workshop"
+description = "Pinned WebAssembly bindings to libsecp256k1 for the SelfCustody.io Entropy Workshop"
 
 [lib]
 crate-type = ["cdylib"]

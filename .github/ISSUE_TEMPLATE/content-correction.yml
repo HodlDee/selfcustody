@@ -25,7 +25,7 @@ body:
     attributes:
       label: Which page
       description: The URL, or the guide's title.
-      placeholder: "https://selfcustody.ca/guides/seed-backup-metal.html"
+      placeholder: "https://selfcustody.io/guides/seed-backup-metal.html"
     validations:
       required: true
 

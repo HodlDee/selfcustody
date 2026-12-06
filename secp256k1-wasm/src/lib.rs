@@ -1,4 +1,4 @@
-//! WebAssembly bindings to libsecp256k1 for the SelfCustody.ca Entropy Workshop.
+//! WebAssembly bindings to libsecp256k1 for the SelfCustody.io Entropy Workshop.
 //!
 //! Every secp256k1 curve operation in the app goes through this library (the
 //! JS side is build/tools/secp256k1-wasm.js). The native boundary is kept

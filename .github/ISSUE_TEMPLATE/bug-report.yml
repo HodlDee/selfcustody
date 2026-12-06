@@ -23,8 +23,7 @@ body:
     attributes:
       value: |
         **Security problem?** Do not file it here. Use the
-        [private advisory form](https://github.com/HodlDee/selfcustody/security/advisories/new)
-        or email info@selfcustody.ca.
+        [private advisory form](https://github.com/HodlDee/selfcustody/security/advisories/new).
 
   - type: textarea
     id: what-happened

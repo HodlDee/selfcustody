@@ -10,7 +10,7 @@ document is about it.
 
 ## Reporting a vulnerability
 
-Email **info@selfcustody.ca**, or open a private report through GitHub's
+Open a private report through GitHub's
 ["Report a vulnerability"](https://github.com/HodlDee/selfcustody/security/advisories/new)
 form on this repository.
 

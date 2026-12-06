@@ -230,8 +230,7 @@ the repository afterwards. Nothing here is more urgent than that.
 **Do not open a public issue for a security problem.**
 
 Use GitHub's [private advisory
-form](https://github.com/HodlDee/selfcustody/security/advisories/new), or email
-**info@selfcustody.ca**. [SECURITY.md](SECURITY.md) has the full policy,
+form](https://github.com/HodlDee/selfcustody/security/advisories/new). [SECURITY.md](SECURITY.md) has the full policy,
 including what the Workshop does and does not claim — several of those claims
 are falsifiable, and **a demonstration that one of them is false is a valid
 security report, and the most useful kind.**

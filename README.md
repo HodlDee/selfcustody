@@ -270,7 +270,7 @@ from CI.
 ## Security
 
 Report anything affecting the correctness or containment of the Entropy
-Workshop privately: email **info@selfcustody.ca**, or use GitHub's
+Workshop privately through GitHub's
 [private advisory form](https://github.com/HodlDee/selfcustody/security/advisories/new).
 Wrong derivations, exposed secrets, unexpected networking and offline-build
 containment failures should not be filed as public issues. Broken links, wrong
