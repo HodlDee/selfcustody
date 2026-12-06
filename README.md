@@ -1,15 +1,15 @@
-# SelfCustody.ca
+# SelfCustody.io
 
-SelfCustody.ca is a practical field guide to Bitcoin self-custody. It teaches
+SelfCustody.io is a practical field guide to Bitcoin self-custody. It teaches
 people how to create a wallet, protect its recovery material, prove that it can
 be restored, and complete a small receive-and-spend cycle before storing
 meaningful savings.
 
 **Learn the process. Prove the recovery.**
 
-[Visit the site](https://selfcustody.ca/) ·
-[Start Here](https://selfcustody.ca/guides/quickstart.html) ·
-[Entropy Workshop](https://selfcustody.ca/entropy.html) ·
+[Visit the site](https://selfcustody.io/) ·
+[Start Here](https://selfcustody.io/guides/quickstart.html) ·
+[Entropy Workshop](https://selfcustody.io/entropy.html) ·
 [Security](SECURITY.md)
 
 > **Never trust meaningful savings to a wallet you have not successfully backed
@@ -21,7 +21,7 @@ and custody models, with verification and recovery at its centre.
 
 ## The four-step path
 
-The site, the [Intro to Self Custody](https://selfcustody.ca/guides/quickstart.html)
+The site, the [Intro to Self Custody](https://selfcustody.io/guides/quickstart.html)
 guide and this README describe the same path. Each step ends with something you
 can demonstrate, not something you can feel confident about.
 
@@ -40,11 +40,11 @@ it yet.
 *Proof before continuing:* you can say where the wallet's spending keys live,
 how the wallet is observed, and what material a recovery would require.
 
-[Intro to Self Custody](https://selfcustody.ca/guides/quickstart.html) ·
-[Choosing your first setup](https://selfcustody.ca/guides/choosing-your-first-setup.html) ·
-[Devices](https://selfcustody.ca/devices.html) ·
-[Software](https://selfcustody.ca/software.html) ·
-[Entropy Workshop](https://selfcustody.ca/entropy.html)
+[Intro to Self Custody](https://selfcustody.io/guides/quickstart.html) ·
+[Choosing your first setup](https://selfcustody.io/guides/choosing-your-first-setup.html) ·
+[Devices](https://selfcustody.io/devices.html) ·
+[Software](https://selfcustody.io/software.html) ·
+[Entropy Workshop](https://selfcustody.io/entropy.html)
 
 ### 2. Back it up
 
@@ -61,11 +61,11 @@ durability problems, not theft problems.
 *Proof before continuing:* another compatible wallet could be handed the
 recorded material, plus enough configuration to locate the same wallet.
 
-[Durable seed backups](https://selfcustody.ca/guides/seed-backup-metal.html) ·
-[Keys, addresses, and UTXOs](https://selfcustody.ca/guides/keys-addresses-utxos.html) ·
-[BIP39 passphrases](https://selfcustody.ca/guides/passphrase-setup.html) ·
-[Where the keys actually live](https://selfcustody.ca/guides/multisig-key-geography.html) ·
-[Inheritance planning](https://selfcustody.ca/guides/inheritance-plan.html)
+[Durable seed backups](https://selfcustody.io/guides/seed-backup-metal.html) ·
+[Keys, addresses, and UTXOs](https://selfcustody.io/guides/keys-addresses-utxos.html) ·
+[BIP39 passphrases](https://selfcustody.io/guides/passphrase-setup.html) ·
+[Where the keys actually live](https://selfcustody.io/guides/multisig-key-geography.html) ·
+[Inheritance planning](https://selfcustody.io/guides/inheritance-plan.html)
 
 ### 3. Test your recovery
 
@@ -83,11 +83,11 @@ passphrase requirement while you still remember them.
 *Proof before continuing:* the recovered wallet produces the same fingerprint,
 policy and receiving address as the original.
 
-[Test your recovery without risking your coins](https://selfcustody.ca/guides/recovery-test-drill.html) ·
-[How a wallet finds your coins](https://selfcustody.ca/guides/how-wallets-find-coins.html) ·
-[Why addresses look different](https://selfcustody.ca/guides/address-types.html) ·
-[Build a 2-of-3 multisig](https://selfcustody.ca/guides/multisig-2of3.html) ·
-[Specter multisig coordinator](https://selfcustody.ca/guides/specter-multisig-coordinator.html)
+[Test your recovery without risking your coins](https://selfcustody.io/guides/recovery-test-drill.html) ·
+[How a wallet finds your coins](https://selfcustody.io/guides/how-wallets-find-coins.html) ·
+[Why addresses look different](https://selfcustody.io/guides/address-types.html) ·
+[Build a 2-of-3 multisig](https://selfcustody.io/guides/multisig-2of3.html) ·
+[Specter multisig coordinator](https://selfcustody.io/guides/specter-multisig-coordinator.html)
 
 ### 4. Receive and spend bitcoin
 
@@ -106,12 +106,12 @@ setup is operational, not merely recoverable.
 bitcoin, verified it, signed a spend, reviewed the change, and confirmed the
 outgoing transaction.
 
-[Withdrawing from an exchange](https://selfcustody.ca/guides/exchange-withdrawal.html) ·
-[Send a test transaction first](https://selfcustody.ca/guides/test-transaction.html) ·
-[What a fee actually buys](https://selfcustody.ca/guides/how-fees-work.html) ·
-[Your transaction is stuck](https://selfcustody.ca/guides/stuck-transaction.html) ·
-[Sparrow coin control](https://selfcustody.ca/guides/sparrow-coin-control.html) ·
-[The life of a transaction](https://selfcustody.ca/guides/life-of-a-transaction.html)
+[Withdrawing from an exchange](https://selfcustody.io/guides/exchange-withdrawal.html) ·
+[Send a test transaction first](https://selfcustody.io/guides/test-transaction.html) ·
+[What a fee actually buys](https://selfcustody.io/guides/how-fees-work.html) ·
+[Your transaction is stuck](https://selfcustody.io/guides/stuck-transaction.html) ·
+[Sparrow coin control](https://selfcustody.io/guides/sparrow-coin-control.html) ·
+[The life of a transaction](https://selfcustody.io/guides/life-of-a-transaction.html)
 
 ### The path in one table
 
@@ -143,16 +143,16 @@ step raises a question the step itself cannot answer.
   control, chain-analysis heuristics, address reuse, CoinJoin and Payjoin
   concepts, and software and firmware verification.
 
-Everything published is indexed on [the guides page](https://selfcustody.ca/guides.html),
-alongside comparison pages for [devices](https://selfcustody.ca/devices.html),
-[software](https://selfcustody.ca/software.html) and
-[exchanges](https://selfcustody.ca/exchanges.html), a
-[glossary](https://selfcustody.ca/glossary.html) and a live network
-[dashboard](https://selfcustody.ca/dashboard.html).
+Everything published is indexed on [the guides page](https://selfcustody.io/guides.html),
+alongside comparison pages for [devices](https://selfcustody.io/devices.html),
+[software](https://selfcustody.io/software.html) and
+[exchanges](https://selfcustody.io/exchanges.html), a
+[glossary](https://selfcustody.io/glossary.html) and a live network
+[dashboard](https://selfcustody.io/dashboard.html).
 
 ## Entropy Workshop
 
-The [Entropy Workshop](https://selfcustody.ca/entropy.html) converts
+The [Entropy Workshop](https://selfcustody.io/entropy.html) converts
 user-supplied dice rolls, coin flips or shuffled cards into the recovery words,
 wallet identifiers, addresses and export files produced by several documented
 conversion methods. It exists so that a result can be reproduced independently
