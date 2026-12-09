@@ -138,7 +138,7 @@ follows the nature of the material, not the file extension — see
 **Copyright © 2023–2026 HodlDee**
 **Attribute to:** HodlDee
 **Licensor and copyright owner:** HodlDee
-**Canonical URL:** <https://selfcustody.ca>
+**Canonical URL:** <https://selfcustody.io>
 
 HodlDee is a **pseudonymous individual** — one person, writing under a name
 rather than a legal one. The credit line and the owner are therefore the same
@@ -159,7 +159,7 @@ decides.
 
 Preferred form:
 
-> "Adapted from [SelfCustody.ca](https://selfcustody.ca/guides/the-page-you-used.html)
+> "Adapted from [SelfCustody.io](https://selfcustody.io/guides/the-page-you-used.html)
 > by **HodlDee**, © 2023–2026 HodlDee, licensed under
 > [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Changes were made."
 
@@ -306,7 +306,7 @@ These are **reserved**, and the reason has nothing to do with who owns them. A
 content licence that included the project's branding would let anyone republish
 this writing under this project's identity — which is the one thing a mark
 exists to prevent, and the opposite of what attribution is for. You may reuse
-the writing; you may not present it as though it came from SelfCustody.ca.
+the writing; you may not present it as though it came from SelfCustody.io.
 
 ### Third-party software, fonts and vendored components
 

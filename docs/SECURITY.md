@@ -1,6 +1,6 @@
 # Security Policy
 
-SelfCustody.ca is a static education site. It has no accounts, no database, no
+SelfCustody.io is a static education site. It has no accounts, no database, no
 server-side code, and no analytics. Almost all of it is text.
 
 The exception is the **Entropy Workshop** — `docs/entropy.html` and the
@@ -10,7 +10,7 @@ document is about it.
 
 ## Reporting a vulnerability
 
-Email **info@selfcustody.ca**, or open a private report through GitHub's
+Open a private report through GitHub's
 ["Report a vulnerability"](https://github.com/HodlDee/selfcustody/security/advisories/new)
 form on this repository.
 

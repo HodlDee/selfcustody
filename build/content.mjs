@@ -1390,7 +1390,7 @@ const currentYear = new Date().getFullYear();
 
     contact: {
       title: "Contact & Setup Support | Self Custody Canada",
-      description: "Book a free 20-minute discovery call, explore packages and hourly sessions, or email us directly with questions about wallets, devices, and recovery planning.",
+      description: "Book a free 20-minute discovery call or explore packages and hourly sessions for wallet setup and recovery planning.",
       content: `
         ${hero(
           "Contact",
@@ -1513,7 +1513,7 @@ const currentYear = new Date().getFullYear();
 
         <section id="boundaries" class="sc-section">
           <div class="container">
-            <div class="sc-section-head centered"><span class="sc-eyebrow">Before you reach out</span><h2>What to expect, and what to have ready</h2><p>Whether you book a call or email us, having this ready up front saves time.</p></div>
+            <div class="sc-section-head centered"><span class="sc-eyebrow">Before you reach out</span><h2>What to expect, and what to have ready</h2><p>Having this ready before your call saves time.</p></div>
             <div class="row g-5">
               <div class="col-lg-4"><div class="sc-detail h-100"><h2>What we do</h2><ul class="sc-check-list"><li>Teach concepts in plain language.</li><li>Use official vendor documentation and test amounts.</li><li>Help you compare trade-offs and document decisions.</li><li>Guide you while you operate your own devices.</li><li>Review a recovery process without collecting secrets.</li></ul></div></div>
               <div class="col-lg-4"><div class="sc-detail h-100"><h2>What we avoid</h2><ul class="sc-caution-list"><li>Your recovery words, private keys, PIN, passphrase, or wallet backup file.</li><li>Remote control of a funded wallet or exchange account.</li><li>A "verification" transaction to an address we provide.</li><li>Permission to hold, move, or trade bitcoin for you.</li><li>A percentage of your assets or transaction.</li><li>Access to tax, legal, or investment decisions outside educational scope.</li></ul></div></div>
@@ -1526,7 +1526,6 @@ const currentYear = new Date().getFullYear();
                     <li>The device and wallet-software names you are considering or already use.</li>
                     <li>Your computer or phone platform, without serial numbers or account details.</li>
                   </ul>
-                  <div class="sc-hero-actions mt-3"><a class="sc-btn sc-btn-primary" href="mailto:info@selfcustody.ca?subject=Self-custody%20question">Email <i class="bi bi-envelope"></i></a></div>
                 </div>
               </div>
             </div>
@@ -1836,7 +1835,6 @@ const renderGlossaryCards = () => glossaryTerms.map(term => `
         </div>
         <div class="sc-footer-bottom d-flex flex-wrap justify-content-between gap-2">
           <span>© <span data-year>${currentYear}</span> SelfCustody.io</span>
-          <span><a href="mailto:info@selfcustody.ca">Email us</a></span>
         </div>
       </div>
     </footer>`;

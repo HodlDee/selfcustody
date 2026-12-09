@@ -210,7 +210,7 @@ function scriptOrigins(text) {
 
 /* The strict script rule in one place, so linked and inline code cannot drift.
 
-   There is deliberately no exception for selfcustody.ca. It is the page's own
+   There is deliberately no exception for selfcustody.io. It is the page's own
    origin when served, but it is an external host when the same page is opened
    from file:// -- exactly the context in which the original Google Fonts leak
    mattered. Legitimate click-through URLs belong in inert markup, not hidden
@@ -219,12 +219,12 @@ const undeclaredScriptOrigins = (text, permitted = {}) =>
   scriptOrigins(text).filter(origin => !(origin in permitted));
 
 /* A guard needs a guard of its own. Both regressions this catches have existed
-   here: computed URLs escaped the runtime-call patterns, and selfcustody.ca was
+   here: computed URLs escaped the runtime-call patterns, and selfcustody.io was
    skipped because it was mistaken for a harmless same-origin request. The
    script rule is intentionally blunt, so seeing the literal must be enough. */
 function assertScriptGuard() {
   const probes = [
-    ['the site origin', 'https://selfcustody.ca'],
+    ['the site origin', 'https://selfcustody.io'],
     ['another origin', 'https://example.invalid']
   ];
   for (const [label, origin] of probes) {

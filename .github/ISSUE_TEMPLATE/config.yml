@@ -11,13 +11,6 @@ contact_links:
       advisory form. Never include a real seed phrase, entropy, passphrase or
       private key in any report.
 
-  - name: Email the maintainer
-    url: mailto:info@selfcustody.ca
-    about: >-
-      For security reports you would rather send by email, or anything that
-      does not fit a template. Again: no real seeds, entropy, passphrases or
-      private keys, ever.
-
   - name: Read the security policy first
     url: https://github.com/HodlDee/selfcustody/blob/main/SECURITY.md
     about: >-
